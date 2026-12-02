@@ -15,6 +15,7 @@ env:
   KEY_PASSWORD: VeaxAI@2026ReleaseKey!
   GRADLE_VERSION: 8.7
   ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+  ANDROID_HOME: /usr/local/lib/android/sdk
 
 jobs:
   build-release:
@@ -78,7 +79,7 @@ jobs:
           echo "BUILD_STATUS=$status"
           tail -100 /tmp/build.log || true
 
-      - name: Publish result (APK on success, build log on failure)
+      - name: Publish result (APK on success, build log branch on failure)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -104,10 +105,15 @@ Download the APK from the assets below and install on any Android 8.0+ device."
             fi
             echo "::endgroup::"
           else
-            echo "::group::Build failed (status $STATUS) — publishing build log"
-            cat /tmp/build.log > build-notes.txt 2>/dev/null || echo 'no build log available' > build-notes.txt
-            gh release create "v0.1.0-buildlog-${{ github.run_id }}" --title "Build log ${{ github.run_id }}" --notes-file build-notes.txt 2>&1 || echo "RC_FAILED=$?"
-            echo "✅ Published build log release: v0.1.0-buildlog-${{ github.run_id }}"
+            echo "::group::Build failed (status $STATUS) — pushing build log to branch"
+            git config user.email "actions@github.com"
+            git config user.name "GitHub Actions"
+            cp /tmp/build.log build-log.txt 2>/dev/null || echo 'no build log available' > build-log.txt
+            git checkout -b "buildlog-${{ github.run_id }}"
+            git add build-log.txt
+            git commit -m "build log run ${{ github.run_id }}" >/dev/null 2>&1 || true
+            git push -f "https://x-access-token:${GH_TOKEN}@github.com/HasibApps/apk-08.git" "HEAD:buildlog-${{ github.run_id }}"
+            echo "✅ Pushed build log to branch buildlog-${{ github.run_id }}"
             echo "::endgroup::"
             exit 1
           fi
