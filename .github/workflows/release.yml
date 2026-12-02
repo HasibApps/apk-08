@@ -27,7 +27,7 @@ jobs:
         run: |
           git config user.email "actions@github.com"
           git config user.name "GitHub Actions"
-          git push -f "https://x-access-token:${{ github.token }}@github.com/HasibApps/apk-08.git" HEAD:diag-1-checkout 2>&1 | tail -2 || echo "P1_FAILED"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/HasibApps/apk-08.git" HEAD:diag-1-checkout-${{ github.run_id }} 2>&1 | tail -2 || echo "P1_FAILED"
 
       - name: Install Gradle
         run: |
