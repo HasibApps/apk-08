@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Veax AI</string>
+    <string name="tagline">Your intelligent assistant</string>
+
+    <!-- Home -->
+    <string name="upgrade">Upgrade</string>
+    <string name="menu">Open menu</string>
+    <string name="new_chat">New chat</string>
+    <string name="empty_title">How can I help you today?</string>
+    <string name="empty_subtitle">Ask anything, or pick a shortcut below.</string>
+    <string name="learn_something">Learn something</string>
+    <string name="create_image">Create an image</string>
+    <string name="write_or_edit">Write or edit</string>
+    <string name="attach">Attach</string>
+    <string name="ask_hint">Ask AI Anything</string>
+    <string name="hint_learn">What would you like to learn?</string>
+    <string name="hint_image">Describe the image to create</string>
+    <string name="hint_write">What should I write or edit?</string>
+    <string name="voice_input">Voice input</string>
+    <string name="voice_mode">Voice mode</string>
+    <string name="send">Send</string>
+    <string name="speech_prompt">Speak now</string>
+    <string name="speech_unavailable">Speech recognition is not available on this device.</string>
+
+    <!-- Features that arrive in later phases -->
+    <string name="phase_notice">%1$s is built in Phase %2$d of the roadmap.</string>
+    <string name="feature_chat_engine">The AI chat engine</string>
+    <string name="feature_api_config">API configuration</string>
+    <string name="feature_history">Chat history</string>
+    <string name="feature_attachments">Attachments</string>
+    <string name="feature_voice_mode">Voice mode</string>
+    <string name="feature_tools">AI tools</string>
+    <string name="feature_image_generation">Image generation</string>
+    <string name="feature_settings">Settings</string>
+    <string name="feature_help">Help &amp; feedback</string>
+    <string name="feature_about">About</string>
+
+    <!-- Drawer -->
+    <string name="nav_new_chat">New Chat</string>
+    <string name="nav_search">Search Conversations</string>
+    <string name="nav_history">Chat History</string>
+    <string name="nav_tools">Explore AI Tools</string>
+    <string name="nav_image_generation">Image Generation</string>
+    <string name="nav_saved">Saved Items</string>
+    <string name="nav_api_config">API Configuration</string>
+    <string name="nav_settings">App Settings</string>
+    <string name="nav_help">Help &amp; Feedback</string>
+    <string name="nav_about">About App</string>
+</resources>

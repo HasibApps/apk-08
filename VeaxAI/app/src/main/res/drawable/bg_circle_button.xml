@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Dark translucent circular button with a faint purple rim (menu / new chat) -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="#337000FF">
+    <item>
+        <layer-list>
+            <item>
+                <shape android:shape="oval">
+                    <solid android:color="#99100A32" />
+                    <stroke android:width="1dp" android:color="#3D3A1FA0" />
+                </shape>
+            </item>
+        </layer-list>
+    </item>
+</ripple>

@@ -1,0 +1,177 @@
+name: Build & Release Signed APK
+
+on:
+  push:
+    branches: [arena/e08d9f1e-apk-08]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  KEYSTORE_PATH: VeaxAI/veax-release.keystore
+  KEY_ALIAS: veaxrelease
+  STORE_PASSWORD: VeaxAI@2026ReleaseStore!
+  KEY_PASSWORD: VeaxAI@2026ReleaseKey!
+  GRADLE_VERSION: 8.7
+  ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+  ANDROID_HOME: /usr/local/lib/android/sdk
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Gradle ${{ env.GRADLE_VERSION }}
+        run: |
+          wget -q "https://services.gradle.org/distributions/gradle-${GRADLE_VERSION}-bin.zip" -O /tmp/gradle.zip
+          unzip -q -d /opt /tmp/gradle.zip
+          echo "/opt/gradle-${GRADLE_VERSION}/bin" >> "$GITHUB_PATH"
+          gradle --version | head -5
+
+      - name: Ensure Android SDK platform 34
+        run: |
+          SDK_ROOT="$ANDROID_SDK_ROOT"
+          mkdir -p "$SDK_ROOT/cmdline-tools"
+          if [ ! -x "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" ]; then
+            wget -q "https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip" -O /tmp/cmdline.zip
+            unzip -q -o -d "$SDK_ROOT/cmdline-tools" /tmp/cmdline.zip
+            mkdir -p "$SDK_ROOT/cmdline-tools/latest"
+            mv "$SDK_ROOT/cmdline-tools/cmdline-tools"/* "$SDK_ROOT/cmdline-tools/latest/" 2>/dev/null || true
+          fi
+          echo "$SDK_ROOT/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+          yes | sdkmanager --sdk_root="$SDK_ROOT" "platforms;android-34" "build-tools;34.0.0" >/dev/null 2>&1 || true
+          yes | sdkmanager --sdk_root="$SDK_ROOT" --licenses >/dev/null 2>&1 || true
+          sdkmanager --version || true
+          ls "$SDK_ROOT/platforms" 2>/dev/null || true
+
+      - name: Prepare signing keystore (generate once if missing)
+        id: keystore
+        run: |
+          if [ ! -f "$KEYSTORE_PATH" ]; then
+            keytool -genkeypair -v \
+              -keystore "$KEYSTORE_PATH" \
+              -alias "$KEY_ALIAS" \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass "$STORE_PASSWORD" \
+              -keypass "$KEY_PASSWORD" \
+              -dname "CN=VeaxAI, O=VeaxAI, L=Dhaka, S=Dhaka Division, C=BD" \
+              -noprompt >/dev/null 2>&1
+            echo "keystore_source=generated" >> "$GITHUB_OUTPUT"
+          else
+            echo "keystore_source=committed" >> "$GITHUB_OUTPUT"
+          fi
+          ls -l "$KEYSTORE_PATH"
+
+      - name: Build release APK (capture log; never fails the job)
+        working-directory: VeaxAI
+        env:
+          RELEASE_STORE_FILE: veax-release.keystore
+          RELEASE_STORE_PASSWORD: ${{ env.STORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ env.KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ env.KEY_PASSWORD }}
+        run: |
+          set +e
+          gradle :app:assembleRelease --no-daemon --console=plain --stacktrace > /tmp/build.log 2>&1
+          status=$?
+          echo $status > /tmp/build.status
+          echo "BUILD_STATUS=$status"
+          tail -100 /tmp/build.log || true
+
+      - name: Stage build result for publishing
+        if: always()
+        run: |
+          cp /tmp/build.log build-log.txt 2>/dev/null || echo 'no build log available' > build-log.txt
+          cp /tmp/build.status build-status.txt 2>/dev/null || echo 1 > build-status.txt
+          APK="VeaxAI/app/build/outputs/apk/release/app-release.apk"
+          if [ -f "$APK" ]; then
+            echo "BUILD_OK=1" > build-ok.txt
+            ls -l "$APK"
+          else
+            echo "BUILD_OK=0" > build-ok.txt
+            echo "no APK produced"
+          fi
+
+      - name: Upload build result artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-result
+          path: |
+            build-log.txt
+            build-status.txt
+            build-ok.txt
+            apk-artifact/app-release.apk
+          if-no-files-found: warn
+          retention-days: 7
+
+      - name: Stage APK artifact (if built)
+        if: always()
+        run: |
+          if [ -f "VeaxAI/app/build/outputs/apk/release/app-release.apk" ]; then
+            mkdir -p apk-artifact
+            cp "VeaxAI/app/build/outputs/apk/release/app-release.apk" apk-artifact/app-release.apk
+            echo "APK_EXISTS=1" > apk-ok.txt
+            echo "APK staged"
+          else
+            echo "APK_EXISTS=0" > apk-ok.txt
+            echo "no APK produced"
+          fi
+
+  publish:
+    needs: [build]
+    runs-on: ubuntu-latest
+    if: always()
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download build result artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: build-result
+          path: ./build-artifact
+
+      - name: Publish result (APK on success, build log on failure)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set +e
+          STATUS=$(cat build-artifact/build-status.txt 2>/dev/null || echo 1)
+          BUILD_OK=$(cat build-artifact/build-ok.txt 2>/dev/null || echo 0)
+          APK="build-artifact/apk-artifact/app-release.apk"
+          NOTES="VeaxAI Phase 1 — signed release APK
+
+Package: com.veax.ai
+Version: 0.1.0 (versionCode 1)
+Min SDK: 26 (Android 8.0+) | Target SDK: 34
+Signed with the project release keystore — the same signing key is kept for every build, so app updates remain valid.
+
+Download the APK from the assets below and install on any Android 8.0+ device."
+
+          if [ "$STATUS" = "0" ] && [ "$BUILD_OK" = "1" ] && [ -f "$APK" ]; then
+            echo "::group::Build succeeded — publishing APK"
+            cp "$APK" veaxai-release.apk
+            if gh release view "v0.1.0" >/dev/null 2>&1; then
+              gh release upload "v0.1.0" veaxai-release.apk --clobber
+              echo "✅ Updated existing release: v0.1.0"
+            else
+              gh release create "v0.1.0" veaxai-release.apk --title "VeaxAI v0.1.0" --notes "$NOTES"
+              echo "✅ Created release: v0.1.0"
+            fi
+            echo "::endgroup::"
+          else
+            echo "::group::Build failed (status $STATUS, build_ok=$BUILD_OK) — saving build log"
+            cp build-artifact/build-log.txt build-log.txt 2>/dev/null || echo 'no build log available' > build-log.txt
+            git config user.email "actions@github.com"
+            git config user.name "GitHub Actions"
+            git add build-log.txt
+            git commit -m "build log run ${{ github.run_id }}" >/dev/null 2>&1 || true
+            git push origin HEAD
+            echo "✅ Build log saved as build-log.txt on arena/e08d9f1e-apk-08"
+            gh release create "v0.1.0-buildlog-${{ github.run_id }}" --title "Build log ${{ github.run_id }}" --notes-file build-log.txt 2>&1 | tail -2 || echo "BUILDLOG_RC_FAILED=$?"
+            echo "::endgroup::"
+            exit 1
+          fi

@@ -1,0 +1,23 @@
+name: gh test
+on:
+  push:
+    branches: [arena/e08d9f1e-apk-08]
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          echo "=== gh api /user ==="
+          gh api /user -q '.login' 2>&1 || echo "GH_API_USER_FAILED"
+          echo "=== gh api releases ==="
+          gh api /repos/HasibApps/apk-08/releases -q '.tag_name' 2>&1 || echo "GH_API_RELEASES_FAILED"
+          echo "=== gh release create ==="
+          echo "api-test-notes" > notes.txt
+          gh release create v0.1.0-apitest --title "API test" --notes-file notes.txt 2>&1 || echo "GH_RELEASE_CREATE_FAILED"
+        env:
+          GH_TOKEN: ${{ github.token }}

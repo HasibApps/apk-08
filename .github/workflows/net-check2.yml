@@ -1,0 +1,32 @@
+name: net check2
+on:
+  push:
+    branches: [arena/e08d9f1e-apk-08]
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - run: {
+            echo "--- maven central ---"
+            wget -q "https://repo.maven.apache.org/maven2/androidx/core/core-ktx/1.13.1/core-ktx-1.13.1.pom" -O /tmp/m.pom 2>/tmp/m.err; echo "MAVEN_WGET=$?"; head -2 /tmp/m.err 2>/dev/null || true;
+            echo "--- plugins gradle ---"
+            wget -q "https://plugins.gradle.org/m2/com/android/tools/build/gradle/8.5.2/gradle-8.5.2.pom" -O /tmp/g.pom 2>/tmp/g.err; echo "PLUGINS_WGET=$?"; head -2 /tmp/g.err 2>/dev/null || true;
+            echo "--- dl.google ---"
+            wget -q "https://dl.google.com/android/repository/platform-23_r03.zip" -O /tmp/d.zip 2>/tmp/d.err; echo "DL_GOOGLE_WGET=$?"; head -2 /tmp/d.err 2>/dev/null || true;
+            echo "--- github ---"
+            wget -q "https://github.com" -O /tmp/gh.html 2>/dev/null; echo "GITHUB_WGET=$?"; wc -c < /tmp/gh.html 2>/dev/null || true;
+          } > net2.txt
+      - run: |
+          git config user.email "actions@github.com"
+          git config user.name "GitHub Actions"
+          git add net2.txt
+          git commit -m "net2" >/dev/null 2>&1 || true
+          gh release create "v0.1.0-net2-${{ github.run_id }}" --title "Net check2 ${{ github.run_id }}" --notes-file net2.txt 2>&1 | tail -2 || echo "GH_RELEASE_FAILED"
+        env:
+          GH_TOKEN: ${{ github.token }}
+# retrigger

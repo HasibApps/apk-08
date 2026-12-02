@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Quick action chip: dark translucent pill; accent rim when selected -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_selected="true">
+        <shape android:shape="rectangle">
+            <solid android:color="#CC1A0F4D" />
+            <stroke android:width="1.5dp" android:color="#8B00FF" />
+            <corners android:radius="28dp" />
+        </shape>
+    </item>
+    <item android:state_pressed="true">
+        <shape android:shape="rectangle">
+            <solid android:color="#E61A1248" />
+            <stroke android:width="1dp" android:color="#665A3CFF" />
+            <corners android:radius="28dp" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/chip_fill" />
+            <stroke android:width="1dp" android:color="@color/chip_stroke" />
+            <corners android:radius="28dp" />
+        </shape>
+    </item>
+</selector>
