@@ -14,7 +14,6 @@ env:
   STORE_PASSWORD: VeaxAI@2026ReleaseStore!
   KEY_PASSWORD: VeaxAI@2026ReleaseKey!
   GRADLE_VERSION: 8.7
-  # রানারে Android SDK Proton-ইনস্টলড আছে।
   ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
 
 jobs:
@@ -31,12 +30,21 @@ jobs:
           echo "/opt/gradle-${GRADLE_VERSION}/bin" >> "$GITHUB_PATH"
           gradle --version | head -5
 
-      - name: Set up Android SDK environment
+      - name: Ensure Android SDK platform 34
         run: |
-          echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT" >> "$GITHUB_ENV"
-          echo "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
-          ls "$ANDROID_SDK_ROOT"
-          ls "$ANDROID_SDK_ROOT/platforms" 2>/dev/null || true
+          SDK_ROOT="$ANDROID_SDK_ROOT"
+          mkdir -p "$SDK_ROOT/cmdline-tools"
+          if [ ! -x "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" ]; then
+            wget -q "https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip" -O /tmp/cmdline.zip
+            unzip -q -o -d "$SDK_ROOT/cmdline-tools" /tmp/cmdline.zip
+            mkdir -p "$SDK_ROOT/cmdline-tools/latest"
+            mv "$SDK_ROOT/cmdline-tools/cmdline-tools"/* "$SDK_ROOT/cmdline-tools/latest/" 2>/dev/null || true
+          fi
+          echo "$SDK_ROOT/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+          yes | sdkmanager --sdk_root="$SDK_ROOT" "platforms;android-34" "build-tools;34.0.0" >/dev/null 2>&1 || true
+          yes | sdkmanager --sdk_root="$SDK_ROOT" --licenses >/dev/null 2>&1 || true
+          sdkmanager --version || true
+          ls "$SDK_ROOT/platforms" 2>/dev/null || true
 
       - name: Prepare signing keystore (generate once if missing)
         id: keystore
@@ -78,24 +86,14 @@ jobs:
           tail -80 /tmp/build.log
           exit $status
 
-      - name: Capture build log (always)
-        if: always()
-        run: |
-          cp /tmp/build.log build-fail.log 2>/dev/null || true
-          cp /tmp/build.status build-fail.status 2>/dev/null || true
-          echo "BUILD_STATUS=$(cat /tmp/build.status 2>/dev/null || echo unknown)" >> build-fail.status
-
-      - name: Publish build log as release notes on failure
+      - name: Publish build log as release on failure
         if: failure()
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "v0.1.0-buildlog-${{ github.run_id }}" \
             --title "Build log ${{ github.run_id }}" \
-            --notes-file build-fail.log 2>/dev/null || \
-          gh release create "v0.1.0-buildlog-${{ github.run_id }}" \
-            --title "Build log ${{ github.run_id }}" \
-            --notes "Build failed. See build-fail.log artifact. Status: $(cat build-fail.status 2>/dev/null || echo unknown)" 2>/dev/null || true
+            --notes-file /tmp/build.log 2>/dev/null || true
 
       - name: Publish to GitHub Release
         env:
