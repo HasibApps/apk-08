@@ -12,7 +12,11 @@ Android app source extracted from `veax-ai-updated.zip`. This version includes A
 | Target SDK | 36 |
 | Source | `veax-ai-updated.zip` |
 
-**Release status:** v2.0.0 has not yet been published. Check [GitHub Releases](https://github.com/HasibApps/apk-08/releases) for verified APKs.
+## Download APK (test only)
+
+[**Download Veax AI v2.0.0 test APK**](https://github.com/HasibApps/apk-08/releases/download/v2.0.0-test/veax-ai-v2.0.0-test.apk) · [Test release and checksum](https://github.com/HasibApps/apk-08/releases/tag/v2.0.0-test)
+
+This APK is signed with a **new one-off test key**, not the v1 key. It is not a verified update and may conflict with an existing installation. **Do not uninstall v1** to install it: uninstalling may erase your data. Try it on a separate device. The one-off key is not retained, so future builds cannot update this test APK. The production v2.0.0 release has not yet been published.
 
 ## Updating from v1.0.0
 
@@ -20,7 +24,7 @@ Do not uninstall v1 to try an update. Android requires the **same application ID
 
 ## Build and release with GitHub Actions
 
-The workflow builds an **unsigned** APK on branch pushes for build verification; it is not an installable release. A manually dispatched publish run signs the APK and checks its certificate, package ID and version code against the original v1 reference before creating release `v2.0.0`. It fails rather than generating a new key or publishing an incompatible APK.
+The workflow builds an unsigned APK on branch pushes and signs a one-off test prerelease if it does not already exist. The test release is not a production update. A manually dispatched production publish run signs the APK and checks its certificate, package ID and version code against the original v1 reference before creating release `v2.0.0`. The production publish run fails rather than generating a new key or publishing an incompatible APK.
 
 Repository administrators should configure these **Actions secrets** using the original v1 signing key; never commit the key or passwords:
 

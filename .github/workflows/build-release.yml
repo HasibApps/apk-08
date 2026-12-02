@@ -87,6 +87,43 @@ jobs:
           name: veax-ai-v2.0.0-unsigned
           path: app/build/outputs/apk/release/*-unsigned.apk
           if-no-files-found: error
+      # One-off preview. Never replace an existing test release with a newly generated key.
+      - name: Check whether test release already exists
+        id: test_release
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if gh release view v2.0.0-test >/dev/null 2>&1; then
+            echo 'exists=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'exists=false' >> "$GITHUB_OUTPUT"
+          fi
+      - name: Sign and verify one-off test APK
+        if: github.event_name == 'push' && steps.test_release.outputs.exists == 'false'
+        run: |
+          set -euo pipefail
+          BT=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1 | xargs dirname)
+          keytool -genkeypair -keystore "$RUNNER_TEMP/one-off-test.jks" \
+            -storepass android -keypass android -alias preview -keyalg RSA -keysize 2048 \
+            -validity 10000 -dname 'CN=Veax AI Test Only,O=Test,C=US' -noprompt
+          "$BT/apksigner" sign --ks "$RUNNER_TEMP/one-off-test.jks" \
+            --ks-key-alias preview --ks-pass pass:android --key-pass pass:android \
+            --out veax-ai-v2.0.0-test.apk app/build/outputs/apk/release/app-release-unsigned.apk
+          "$BT/apksigner" verify --verbose --print-certs veax-ai-v2.0.0-test.apk
+          "$BT/zipalign" -c -v 4 veax-ai-v2.0.0-test.apk
+          "$BT/aapt" dump badging veax-ai-v2.0.0-test.apk | head -n 5
+          sha256sum veax-ai-v2.0.0-test.apk > veax-ai-v2.0.0-test.apk.sha256
+      - name: Publish test APK as a prerelease
+        if: github.event_name == 'push' && steps.test_release.outputs.exists == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release create v2.0.0-test veax-ai-v2.0.0-test.apk veax-ai-v2.0.0-test.apk.sha256 \
+            --target "$GITHUB_SHA" --prerelease --title 'Veax AI v2.0.0 — Test only' \
+            --notes 'TEST ONLY: signed using a new one-off test key, not the v1 release key. This APK cannot be assumed to update v1 and may conflict with an existing installation. Do not uninstall v1: uninstalling may erase its data. This one-off key is not retained, so future builds cannot update this test APK. This is not the verified production release.'
       - name: Publish verified APK
         if: env.PUBLISH == 'true'
         env:
