@@ -1,0 +1,13 @@
+ANDROID_HOME=/usr/local/lib/android/sdk
+ANDROID_SDK_ROOT=/usr/local/lib/android/sdk
+which gradle: /usr/bin/gradle
+which sdkmanager: NONE
+
+Welcome to Gradle 9.9.2!
+
+/home/runner/work/_temp/850bbd05-1c31-4788-8f3d-e6e9f9135145.sh: line 7: sdkmanager: command not found
+--- wget gradle.org ---
+GRADLE_WGET=0
+--- wget github.com ---
+GITHUB_WGET=0
+537676
