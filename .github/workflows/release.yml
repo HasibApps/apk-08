@@ -33,6 +33,8 @@ jobs:
       - name: progress 2 java
         run: |
           echo "2 java OK ($(java -version 2>&1 | head -1))" >> progress.txt
+          git config user.email "actions@github.com"
+          git config user.name "GitHub Actions"
           git add progress.txt && git commit -m "diag2" >/dev/null 2>&1 || true
           git push -f "https://x-access-token:${{ github.token }}@github.com/HasibApps/apk-08.git" HEAD:diag-2-java 2>&1 | tail -2 || echo "P2_FAILED"
 
