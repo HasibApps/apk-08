@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Palette from the design brief -->
+    <color name="bg_primary">#05051B</color>
+    <color name="bg_secondary">#090526</color>
+    <color name="surface">#100A32</color>
+    <color name="purple_primary">#7000FF</color>
+    <color name="purple_neon">#8B00FF</color>
+    <color name="purple_gradient">#4B00FF</color>
+    <color name="cyan_accent">#00D9FF</color>
+    <color name="green_accent">#00E676</color>
+    <color name="text_primary">#FFFFFF</color>
+    <color name="text_secondary">#B8B5D0</color>
+    <color name="divider">#29204A</color>
+
+    <!-- Derived helpers -->
+    <color name="purple_accent_icon">#A53BFF</color>
+    <color name="purple_button_start">#7B2CFF</color>
+    <color name="purple_button_end">#5A12E8</color>
+    <color name="surface_translucent">#CC100A32</color>
+    <color name="chip_fill">#B30F0A33</color>
+    <color name="chip_stroke">#33482DB8</color>
+    <color name="scrim">#99000000</color>
+    <color name="transparent">#00000000</color>
+</resources>

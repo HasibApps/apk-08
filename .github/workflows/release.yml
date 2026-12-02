@@ -1,0 +1,97 @@
+name: Build & Release Signed APK
+
+on:
+  push:
+    branches: [arena/e08d9f1e-apk-08]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  KEYSTORE_PATH: VeaxAI/veax-release.keystore
+  KEY_ALIAS: veaxrelease
+  STORE_PASSWORD: VeaxAI@2026ReleaseStore!
+  KEY_PASSWORD: VeaxAI@2026ReleaseKey!
+
+jobs:
+  build-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v3
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK components
+        run: |
+          yes | "${ANDROID_SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager" --sdk_root="${ANDROID_SDK_ROOT}" "platforms;android-34" "build-tools;34.0.0" >/dev/null 2>&1
+          yes | "${ANDROID_SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager" --sdk_root="${ANDROID_SDK_ROOT}" --licenses >/dev/null 2>&1
+
+      - name: Prepare signing keystore (generate once if missing)
+        id: keystore
+        run: |
+          if [ ! -f "$KEYSTORE_PATH" ]; then
+            keytool -genkeypair -v \
+              -keystore "$KEYSTORE_PATH" \
+              -alias "$KEY_ALIAS" \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass "$STORE_PASSWORD" \
+              -keypass "$KEY_PASSWORD" \
+              -dname "CN=VeaxAI, O=VeaxAI, L=Dhaka, S=Dhaka Division, C=BD" \
+              -noprompt >/dev/null 2>&1
+            echo "keystore_source=generated" >> "$GITHUB_OUTPUT"
+          else
+            echo "keystore_source=committed" >> "$GITHUB_OUTPUT"
+          fi
+          ls -l "$KEYSTORE_PATH"
+
+      - name: Upload signing keystore artifact (first run only)
+        if: steps.keystore.outputs.keystore_source == 'generated'
+        uses: actions/upload-artifact@v4
+        with:
+          name: signing-keystore
+          path: ${{ env.KEYSTORE_PATH }}
+          retention-days: 7
+
+      - name: Build release APK
+        working-directory: VeaxAI
+        env:
+          RELEASE_STORE_FILE: veax-release.keystore
+          RELEASE_STORE_PASSWORD: ${{ env.STORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ env.KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ env.KEY_PASSWORD }}
+        run: gradle :app:assembleRelease --no-daemon --console=plain
+
+      - name: Publish to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v0.1.0"
+          APK="VeaxAI/app/build/outputs/apk/release/app-release.apk"
+          NOTES="VeaxAI Phase 1 — signed release APK
+
+Package: com.veax.ai
+Version: 0.1.0 (versionCode 1)
+Min SDK: 26 (Android 8.0+) | Target SDK: 34
+Signed with the project release keystore — the same signing is kept for every build, so app updates remain valid.
+
+Download the APK from the assets below and install on any Android 8.0+ device."
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$APK" --clobber
+            echo "✅ Updated existing release: $TAG"
+          else
+            gh release create "$TAG" "$APK" --title "VeaxAI v0.1.0" --notes "$NOTES"
+            echo "✅ Created release: $TAG"
+          fi

@@ -1,0 +1,18 @@
+# Android / Gradle
+*.iml
+.gradle/
+/local.properties
+/.idea/
+.DS_Store
+/build/
+/captures/
+/.externalNativeBuild/
+.cxx/
+app/build/
+*.jks
+*.keystore
+
+# NOTE: VeaxAI/veax-release.keystore is intentionally committed (-f) so every
+# GitHub Actions build signs with the SAME certificate (app updates stay valid).
+# For production, rotate this key and move passwords to GitHub Secrets.
+!/VeaxAI/veax-release.keystore
