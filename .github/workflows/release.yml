@@ -23,48 +23,26 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: progress 1 checkout
-        run: |
-          git config user.email "actions@github.com"
-          git config user.name "GitHub Actions"
-          git push -f "https://x-access-token:${{ github.token }}@github.com/HasibApps/apk-08.git" HEAD:diag-1-checkout-${{ github.run_id }} 2>&1 | tail -2 || echo "P1_FAILED"
-
       - name: Install Gradle
         run: |
-          wget -q "https://services.gradle.org/distributions/gradle-${GRADLE_VERSION}-bin.zip" -O /tmp/gradle.zip || true
-          unzip -q -d /opt /tmp/gradle.zip || true
+          wget -q "https://services.gradle.org/distributions/gradle-${GRADLE_VERSION}-bin.zip" -O /tmp/gradle.zip
+          unzip -q -d /opt /tmp/gradle.zip
           echo "/opt/gradle-${GRADLE_VERSION}/bin" >> "$GITHUB_PATH"
-
-      - name: progress 2a gradle-installed
-        run: |
-          if [ -x /opt/gradle-8.7/bin/gradle ]; then BRANCH=diag-2a-ok; else BRANCH=diag-2a-missing; fi
-          git config user.email "actions@github.com"
-          git config user.name "GitHub Actions"
-          git push -f "https://x-access-token:${{ github.token }}@github.com/HasibApps/apk-08.git" HEAD:$BRANCH 2>&1 | tail -2 || echo "P2A_FAILED"
-
-      - name: Gradle version
-        run: gradle --version | head -5 || true
 
       - name: Install Android SDK commandline tools
         run: |
           SDK_ROOT="$HOME/android-sdk"
           CT="$SDK_ROOT/cmdline-tools"
           mkdir -p "$CT"
-          wget -q "$CMDLINE_TOOLS_URL" -O /tmp/cmdlinetools.zip || true
-          unzip -q -o -d "$CT" /tmp/cmdlinetools.zip || true
+          wget -q "$CMDLINE_TOOLS_URL" -O /tmp/cmdlinetools.zip
+          unzip -q -o -d "$CT" /tmp/cmdlinetools.zip
           mkdir -p "$CT/latest"
-          mv "$CT/cmdline-tools"/* "$CT/latest/" 2>/dev/null || true
+          mv "$CT/cmdline-tools"/* "$CT/latest/"
           echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
           echo "$CT/latest/bin" >> "$GITHUB_PATH"
-          yes | sdkmanager --sdk_root="$SDK_ROOT" "platforms;android-34" "build-tools;34.0.0" >/dev/null 2>&1 || true
-          yes | sdkmanager --sdk_root="$SDK_ROOT" --licenses >/dev/null 2>&1 || true
-
-      - name: progress 3 sdk
-        run: |
-          if [ -x "$HOME/android-sdk/cmdline-tools/latest/bin/sdkmanager" ]; then BRANCH=diag-3-ok; else BRANCH=diag-3-missing; fi
-          git config user.email "actions@github.com"
-          git config user.name "GitHub Actions"
-          git push -f "https://x-access-token:${{ github.token }}@github.com/HasibApps/apk-08.git" HEAD:$BRANCH 2>&1 | tail -2 || echo "P3_FAILED"
+          yes | sdkmanager --sdk_root="$SDK_ROOT" "platforms;android-34" "build-tools;34.0.0" >/dev/null 2>&1
+          yes | sdkmanager --sdk_root="$SDK_ROOT" --licenses >/dev/null 2>&1
+          sdkmanager --version
 
       - name: Prepare signing keystore (generate once if missing)
         id: keystore
@@ -83,12 +61,6 @@ jobs:
             echo "keystore_source=committed" >> "$GITHUB_OUTPUT"
           fi
           ls -l "$KEYSTORE_PATH"
-
-      - name: progress 4 keystore
-        run: |
-          git config user.email "actions@github.com"
-          git config user.name "GitHub Actions"
-          git push -f "https://x-access-token:${{ github.token }}@github.com/HasibApps/apk-08.git" HEAD:diag-4-keystore 2>&1 | tail -2 || echo "P4_FAILED"
 
       - name: Upload signing keystore artifact (first run only)
         if: steps.keystore.outputs.keystore_source == 'generated'
@@ -109,16 +81,20 @@ jobs:
           gradle :app:assembleRelease --no-daemon --console=plain > /tmp/build.log 2>&1
           status=$?
           echo $status > /tmp/build.status
-          tail -60 /tmp/build.log
+          tail -80 /tmp/build.log
           exit $status
 
-      - name: progress 5 build result (always)
-        if: always()
+      - name: Save build log on failure
+        if: failure()
         run: |
-          STATUS=$(cat /tmp/build.status 2>/dev/null || echo unknown)
+          cp /tmp/build.log build-fail.log 2>/dev/null || true
+          cp /tmp/build.status build-fail.status 2>/dev/null || true
           git config user.email "actions@github.com"
           git config user.name "GitHub Actions"
-          git push -f "https://x-access-token:${{ github.token }}@github.com/HasibApps/apk-08.git" HEAD:diag-5-build-$STATUS 2>&1 | tail -2 || echo "P5_FAILED"
+          git checkout -b build-fail-logs
+          git add build-fail.log build-fail.status
+          git commit -m "[diag] build log run ${{ github.run_id }} (status $(cat build-fail.status 2>/dev/null || echo unknown))" >/dev/null 2>&1 || true
+          git push -f "https://x-access-token:${{ github.token }}@github.com/HasibApps/apk-08.git" HEAD:build-fail-logs 2>&1 | tail -3 || echo "PUSH_LOG_FAILED"
 
       - name: Publish to GitHub Release
         env:
