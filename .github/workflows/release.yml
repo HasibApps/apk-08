@@ -13,6 +13,9 @@ env:
   KEY_ALIAS: veaxrelease
   STORE_PASSWORD: VeaxAI@2026ReleaseStore!
   KEY_PASSWORD: VeaxAI@2026ReleaseKey!
+  GRADLE_VERSION: 8.7
+  CMDLINE_TOOLS_URL: https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
+  ANDROID_SDK_ROOT: ${{ runner.temp }}/android-sdk   # fallback, overridden below
 
 jobs:
   build-release:
@@ -21,35 +24,34 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Environment diagnostics
-        run: |
-          echo "JAVA_HOME=$JAVA_HOME"
-          java -version 2>&1
-          keytool -version 2>&1 || true
-          echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT"
-
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
 
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v3
-
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Android SDK diagnostics
+      - name: Install Gradle
         run: |
-          echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT"
-          ls -la "${ANDROID_SDK_ROOT}/cmdline-tools" 2>/dev/null || true
-          ls -la "${ANDROID_SDK_ROOT}/cmdline-tools/latest/bin" 2>/dev/null || true
+          wget -q "https://services.gradle.org/distributions/gradle-${GRADLE_VERSION}-bin.zip" -O /tmp/gradle.zip
+          unzip -q -d /opt /tmp/gradle.zip
+          echo "/opt/gradle-${GRADLE_VERSION}/bin" >> "$GITHUB_PATH"
+          gradle --version | head -8
 
-      - name: Install Android SDK components
+      - name: Install Android SDK commandline tools
         run: |
-          yes | "${ANDROID_SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager" --sdk_root="${ANDROID_SDK_ROOT}" "platforms;android-34" "build-tools;34.0.0" >/dev/null 2>&1
-          yes | "${ANDROID_SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager" --sdk_root="${ANDROID_SDK_ROOT}" --licenses >/dev/null 2>&1
+          SDK_ROOT="$HOME/android-sdk"
+          CT="$SDK_ROOT/cmdline-tools"
+          mkdir -p "$CT"
+          wget -q "$CMDLINE_TOOLS_URL" -O /tmp/cmdlinetools.zip
+          unzip -q -o -d "$CT" /tmp/cmdlinetools.zip            # extracts CT/cmdline-tools/{bin,lib,...}
+          mkdir -p "$CT/latest"
+          mv "$CT/cmdline-tools"/* "$CT/latest/"                # CT/latest/bin/sdkmanager
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "$CT/latest/bin" >> "$GITHUB_PATH"
+          yes | sdkmanager --sdk_root="$SDK_ROOT" "platforms;android-34" "build-tools;34.0.0" >/dev/null 2>&1
+          yes | sdkmanager --sdk_root="$SDK_ROOT" --licenses >/dev/null 2>&1
+          sdkmanager --version
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT"
 
       - name: Prepare signing keystore (generate once if missing)
         id: keystore
@@ -84,7 +86,30 @@ jobs:
           RELEASE_STORE_PASSWORD: ${{ env.STORE_PASSWORD }}
           RELEASE_KEY_ALIAS: ${{ env.KEY_ALIAS }}
           RELEASE_KEY_PASSWORD: ${{ env.KEY_PASSWORD }}
-        run: gradle :app:assembleRelease --no-daemon --console=plain
+        run: |
+          gradle :app:assembleRelease --no-daemon --console=plain > /tmp/build.log 2>&1
+          status=$?
+          tail -40 /tmp/build.log
+          exit $status
+
+      - name: Save diagnostics
+        if: always()
+        run: |
+          {
+            echo "=== java ==="; java -version 2>&1
+            echo "=== gradle ==="; gradle --version 2>&1 | head -5
+            echo "=== sdkmanager ==="; sdkmanager --version 2>&1
+            echo "=== keystore ==="; ls -l "$KEYSTORE_PATH" 2>&1 || true
+            echo "=== apk dir ==="; ls -l "VeaxAI/app/build/outputs/apk/release/" 2>&1 || true
+          } > diagnostics.log
+
+      - name: Upload diagnostics artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: diagnostics
+          path: diagnostics.log
+          retention-days: 1
 
       - name: Publish to GitHub Release
         env:
