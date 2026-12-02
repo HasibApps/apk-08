@@ -23,15 +23,6 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Immediate push test
-        run: |
-          echo "immediate-test" > immediate.txt
-          git config user.email "actions@github.com"
-          git config user.name "GitHub Actions"
-          git add immediate.txt
-          git commit -m "immediate test" >/dev/null 2>&1 || true
-          git push -f "https://x-access-token:${{ github.token }}@github.com/HasibApps/apk-08.git" HEAD:immediate-push-ok 2>&1 | tail -2 || echo "IMMEDIATE_PUSH_FAILED"
-
       - name: Install Gradle ${{ env.GRADLE_VERSION }}
         run: |
           wget -q "https://services.gradle.org/distributions/gradle-${GRADLE_VERSION}-bin.zip" -O /tmp/gradle.zip
@@ -73,15 +64,7 @@ jobs:
           fi
           ls -l "$KEYSTORE_PATH"
 
-      - name: Upload signing keystore artifact (first run only)
-        if: steps.keystore.outputs.keystore_source == 'generated'
-        uses: actions/upload-artifact@v4
-        with:
-          name: signing-keystore
-          path: ${{ env.KEYSTORE_PATH }}
-          retention-days: 7
-
-      - name: Build release APK
+      - name: Build release APK (capture log; step itself never fails)
         working-directory: VeaxAI
         env:
           RELEASE_STORE_FILE: veax-release.keystore
@@ -92,36 +75,39 @@ jobs:
           gradle :app:assembleRelease --no-daemon --console=plain > /tmp/build.log 2>&1
           status=$?
           echo $status > /tmp/build.status
-          tail -80 /tmp/build.log
-          exit $status
+          echo "BUILD_STATUS=$status"
+          tail -100 /tmp/build.log || true
 
-      - name: Publish build log as release on failure
-        if: failure()
+      - name: Publish result (APK on success, build log on failure)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cat /tmp/build.log > /tmp/build-notes.txt 2>/dev/null || echo 'no build log available' > /tmp/build-notes.txt
-          gh release create "v0.1.0-buildlog-${{ github.run_id }}" --title "Build log ${{ github.run_id }}" --notes-file /tmp/build-notes.txt >/dev/null 2>&1 || true
-
-      - name: Publish to GitHub Release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          TAG="v0.1.0"
+          STATUS=$(cat /tmp/build.status 2>/dev/null || echo 1)
           APK="VeaxAI/app/build/outputs/apk/release/app-release.apk"
           NOTES="VeaxAI Phase 1 — signed release APK
 
 Package: com.veax.ai
 Version: 0.1.0 (versionCode 1)
 Min SDK: 26 (Android 8.0+) | Target SDK: 34
-Signed with the project release keystore — the same signing is kept for every build, so app updates remain valid.
+Signed with the project release keystore — the same signing key is kept for every build, so app updates remain valid.
 
 Download the APK from the assets below and install on any Android 8.0+ device."
 
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "$APK" --clobber
-            echo "✅ Updated existing release: $TAG"
+          if [ "$STATUS" = "0" ] && [ -f "$APK" ]; then
+            echo "::group::Build succeeded — publishing APK"
+            if gh release view "v0.1.0" >/dev/null 2>&1; then
+              gh release upload "v0.1.0" "$APK" --clobber
+              echo "✅ Updated existing release: v0.1.0"
+            else
+              gh release create "v0.1.0" "$APK" --title "VeaxAI v0.1.0" --notes "$NOTES"
+              echo "✅ Created release: v0.1.0"
+            fi
+            echo "::endgroup::"
           else
-            gh release create "$TAG" "$APK" --title "VeaxAI v0.1.0" --notes "$NOTES"
-            echo "✅ Created release: $TAG"
+            echo "::group::Build failed (status $STATUS) — publishing build log"
+            cat /tmp/build.log > /tmp/build-notes.txt 2>/dev/null || echo 'no build log available' > /tmp/build-notes.txt
+            gh release create "v0.1.0-buildlog-${{ github.run_id }}" --title "Build log ${{ github.run_id }}" --notes-file /tmp/build-notes.txt
+            echo "✅ Published build log release: v0.1.0-buildlog-${{ github.run_id }}"
+            echo "::endgroup::"
+            exit 1
           fi
