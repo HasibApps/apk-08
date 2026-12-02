@@ -1,2 +1,4 @@
 p1 checkout-ok
 p2 java-ok
+p3 gradle-download-ok
+p4 gradle-unzip-ok
