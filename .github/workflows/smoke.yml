@@ -8,10 +8,13 @@ jobs:
   smoke:
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
       - name: runner info
         run: |
           echo "whoami: $(whoami)"
-          echo "home: $HOME"
           echo "pwd: $(pwd)"
           ls -la
+          test -d VeaxAI && echo "VeaxAI EXISTS" || echo "VeaxAI MISSING"
           which java keytool wget unzip git gradle sdkmanager 2>&1 || true
