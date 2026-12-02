@@ -1,0 +1,15 @@
+name: java check
+on:
+  push:
+    branches: [arena/e08d9f1e-apk-08]
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo "JAVA_HOME=$JAVA_HOME"
+          which java || echo "no java on PATH"
+          java -version 2>&1 || true
+          ls /usr/lib/jvm 2>&1 || true
