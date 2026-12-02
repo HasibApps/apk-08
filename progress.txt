@@ -1,1 +1,2 @@
 p1 checkout-ok
+p2 java-ok
