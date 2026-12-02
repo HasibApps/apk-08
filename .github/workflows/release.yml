@@ -92,8 +92,8 @@ jobs:
           tail -40 /tmp/build.log
           exit $status
 
-      - name: Capture diagnostics to diag branch (failure only)
-        if: failure()
+      - name: Record diagnostics (always, pushed to diagnostics-last branch)
+        if: always()
         run: |
           {
             echo "github.run_id=${{ github.run_id }}"
@@ -101,17 +101,17 @@ jobs:
             echo "=== java ==="; java -version 2>&1 || true
             echo "=== gradle ==="; gradle --version 2>&1 | head -6 || true
             echo "=== ANDROID_SDK_ROOT ==="; echo "${ANDROID_SDK_ROOT:-<unset>}"; ls -d "${ANDROID_SDK_ROOT}" 2>&1 || true
-            echo "=== cmdline-tools ==="; ls "${ANDROID_SDK_ROOT}/cmdline-tools" 2>&1 || true
+            echo "=== sdkmanager ==="; sdkmanager --version 2>&1 || true
             echo "=== keystore ==="; ls -l "$KEYSTORE_PATH" 2>&1 || true
+            echo "=== apk ==="; ls -l "VeaxAI/app/build/outputs/apk/release/" 2>&1 || true
           } > run-diagnostics.txt
           git config user.email "github-actions@github.com"
           git config user.name "GitHub Actions"
-          BRANCH="diagnostics-run-${{ github.run_id }}"
-          git checkout -b "$BRANCH"
+          git checkout -b diagnostics-last
           git add run-diagnostics.txt
-          git commit -m "[diag] capture run ${{ github.run_id }} diagnostics"
+          git commit -m "[diag] capture run ${{ github.run_id }} diagnostics" >/dev/null 2>&1 || true
           remote="https://x-access-token:${{ github.token }}@github.com/HasibApps/apk-08.git"
-          git push "$remote" "$BRANCH" 2>&1 | tail -3 || true
+          git push -f "$remote" diagnostics-last 2>&1 | tail -3 || true
 
       - name: Save diagnostics
         if: always()
