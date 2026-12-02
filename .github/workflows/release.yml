@@ -86,14 +86,16 @@ jobs:
           tail -80 /tmp/build.log
           exit $status
 
-      - name: Publish build log as release on failure
-        if: failure()
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Save build log to branch (always)
+        if: always()
         run: |
-          gh release create "v0.1.0-buildlog-${{ github.run_id }}" \
-            --title "Build log ${{ github.run_id }}" \
-            --notes-file /tmp/build.log 2>/dev/null || true
+          cp /tmp/build.log build-fail.log 2>/dev/null || true
+          cp /tmp/build.status build-fail.status 2>/dev/null || true
+          git config user.email "actions@github.com"
+          git config user.name "GitHub Actions"
+          git add build-fail.log build-fail.status 2>/dev/null || true
+          git commit -m "[diag] build log run ${{ github.run_id }}" >/dev/null 2>&1 || true
+          git push -f "https://x-access-token:${{ github.token }}@github.com/HasibApps/apk-08.git" HEAD:build-log-ok 2>&1 | tail -3 || echo "PUSH_LOG_FAILED"
 
       - name: Publish to GitHub Release
         env:
