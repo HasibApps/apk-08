@@ -1,0 +1,17 @@
+name: release ghcreate test
+on:
+  push:
+    branches: [arena/e08d9f1e-apk-08]
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo "dummy-apk" > dummy.apk
+      - run: |
+          gh release create v0.1.0 dummy.apk --title "Test Release" --notes "gh create test"
+          echo "CREATE_EXIT=$?"
