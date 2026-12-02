@@ -20,36 +20,15 @@ jobs:
   build-release:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-
-      - name: progress 1 checkout
-        run: |
-          echo "1 checkout OK (java: $(java -version 2>&1 | head -1))" > progress.txt
-          git config user.email "actions@github.com"
-          git config user.name "GitHub Actions"
-          git add progress.txt && git commit -m "diag1" >/dev/null 2>&1 || true
-          git push -f "https://x-access-token:${{ github.token }}@github.com/HasibApps/apk-08.git" HEAD:diag-1-checkout 2>&1 | tail -2 || echo "P1_FAILED"
-
-      - name: progress 2 java
-        run: |
-          echo "2 java OK ($(java -version 2>&1 | head -1))" >> progress.txt
-          git config user.email "actions@github.com"
-          git config user.name "GitHub Actions"
-          git add progress.txt && git commit -m "diag2" >/dev/null 2>&1 || true
-          git push -f "https://x-access-token:${{ github.token }}@github.com/HasibApps/apk-08.git" HEAD:diag-2-java 2>&1 | tail -2 || echo "P2_FAILED"
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
       - name: Install Gradle
         run: |
           wget -q "https://services.gradle.org/distributions/gradle-${GRADLE_VERSION}-bin.zip" -O /tmp/gradle.zip
           unzip -q -d /opt /tmp/gradle.zip
           echo "/opt/gradle-${GRADLE_VERSION}/bin" >> "$GITHUB_PATH"
-          gradle --version | head -8
-
-      - name: progress 3 gradle
-        run: |
-          echo "3 gradle OK" >> progress.txt
-          git add progress.txt && git commit -m "diag3" >/dev/null 2>&1 || true
-          git push -f "https://x-access-token:${{ github.token }}@github.com/HasibApps/apk-08.git" HEAD:diag-3-gradle 2>&1 | tail -2 || echo "P3_FAILED"
+          gradle --version | head -5
 
       - name: Install Android SDK commandline tools
         run: |
@@ -57,20 +36,14 @@ jobs:
           CT="$SDK_ROOT/cmdline-tools"
           mkdir -p "$CT"
           wget -q "$CMDLINE_TOOLS_URL" -O /tmp/cmdlinetools.zip
-          unzip -q -o -d "$CT" /tmp/cmdlinetools.zip
+          unzip -q -o -d "$CT" /tmp/cmdlinetools.zip            # extracts CT/cmdline-tools/{bin,lib,...}
           mkdir -p "$CT/latest"
-          mv "$CT/cmdline-tools"/* "$CT/latest/"
+          mv "$CT/cmdline-tools"/* "$CT/latest/"                # CT/latest/bin/sdkmanager
           echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
           echo "$CT/latest/bin" >> "$GITHUB_PATH"
           yes | sdkmanager --sdk_root="$SDK_ROOT" "platforms;android-34" "build-tools;34.0.0" >/dev/null 2>&1
           yes | sdkmanager --sdk_root="$SDK_ROOT" --licenses >/dev/null 2>&1
           sdkmanager --version
-
-      - name: progress 4 sdk
-        run: |
-          echo "4 sdk OK" >> progress.txt
-          git add progress.txt && git commit -m "diag4" >/dev/null 2>&1 || true
-          git push -f "https://x-access-token:${{ github.token }}@github.com/HasibApps/apk-08.git" HEAD:diag-4-sdk 2>&1 | tail -2 || echo "P4_FAILED"
 
       - name: Prepare signing keystore (generate once if missing)
         id: keystore
@@ -90,12 +63,6 @@ jobs:
           fi
           ls -l "$KEYSTORE_PATH"
 
-      - name: progress 5 keystore
-        run: |
-          echo "5 keystore OK (${{ steps.keystore.outputs.keystore_source }})" >> progress.txt
-          git add progress.txt && git commit -m "diag5" >/dev/null 2>&1 || true
-          git push -f "https://x-access-token:${{ github.token }}@github.com/HasibApps/apk-08.git" HEAD:diag-5-keystore 2>&1 | tail -2 || echo "P5_FAILED"
-
       - name: Upload signing keystore artifact (first run only)
         if: steps.keystore.outputs.keystore_source == 'generated'
         uses: actions/upload-artifact@v4
@@ -111,18 +78,7 @@ jobs:
           RELEASE_STORE_PASSWORD: ${{ env.STORE_PASSWORD }}
           RELEASE_KEY_ALIAS: ${{ env.KEY_ALIAS }}
           RELEASE_KEY_PASSWORD: ${{ env.KEY_PASSWORD }}
-        run: |
-          echo "6 build started" >> ../progress.txt
-          gradle :app:assembleRelease --no-daemon --console=plain > /tmp/build.log 2>&1
-          status=$?
-          tail -40 /tmp/build.log
-          exit $status
-
-      - name: progress 6 build
-        run: |
-          echo "6 build OK" >> progress.txt
-          git add progress.txt && git commit -m "diag6" >/dev/null 2>&1 || true
-          git push -f "https://x-access-token:${{ github.token }}@github.com/HasibApps/apk-08.git" HEAD:diag-6-build 2>&1 | tail -2 || echo "P6_FAILED"
+        run: gradle :app:assembleRelease --no-daemon --console=plain
 
       - name: Publish to GitHub Release
         env:
