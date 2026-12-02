@@ -157,14 +157,14 @@ Download the APK from the assets below and install on any Android 8.0+ device."
             fi
             echo "::endgroup::"
           else
-            echo "::group::Build failed (status $STATUS, build_ok=$BUILD_OK) — publishing build log"
+            echo "::group::Build failed (status $STATUS, build_ok=$BUILD_OK) — saving build log via git push"
             cp build-artifact/build-log.txt build-log.txt 2>/dev/null || echo 'no build log available' > build-log.txt
-            # Isolation: diag-exact gh release create (works in diag jobs)
-            echo "iso ${{ github.run_id }}" > iso-notes.txt
-            gh release create "iso-${{ github.run_id }}" --title "iso ${{ github.run_id }}" --notes-file iso-notes.txt 2>&1 | tail -2 || echo "ISO_RC_FAILED=$?"
-            # Real channel
-            gh release create "v0.1.0-buildlog-${{ github.run_id }}" --title "Build log ${{ github.run_id }}" --notes-file build-log.txt 2>&1 | tail -2 || echo "BUILDLOG_RC_FAILED=$?"
-            echo "✅ Build log release: v0.1.0-buildlog-${{ github.run_id }}"
+            git config user.email "actions@github.com"
+            git config user.name "GitHub Actions"
+            git add build-log.txt
+            git commit -m "build log run ${{ github.run_id }}" >/dev/null 2>&1 || true
+            git push origin HEAD
+            echo "✅ Build log saved as build-log.txt on arena/e08d9f1e-apk-08"
             echo "::endgroup::"
             exit 1
           fi
