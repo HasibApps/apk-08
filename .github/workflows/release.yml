@@ -84,17 +84,22 @@ jobs:
           tail -80 /tmp/build.log
           exit $status
 
-      - name: Report build status and save log (always)
+      - name: Report build status and save log artifact (always)
         if: always()
         run: |
           STATUS=$(cat /tmp/build.status 2>/dev/null || echo unknown)
-          cp /tmp/build.log build.log 2>/dev/null || true
-          git config user.email "actions@github.com"
-          git config user.name "GitHub Actions"
-          git checkout -b build-report-${{ github.run_id }}
-          git add build.log 2>/dev/null || true
-          git commit -m "[diag] build report status=$STATUS run=${{ github.run_id }}" >/dev/null 2>&1 || true
-          git push -f "https://x-access-token:${{ github.token }}@github.com/HasibApps/apk-08.git" HEAD:build-report-${{ github.run_id }} 2>&1 | tail -3 || echo "PUSH_REPORT_FAILED"
+          mkdir -p diag
+          cp /tmp/build.log diag/build.log 2>/dev/null || true
+          cp /tmp/build.status diag/build.status 2>/dev/null || true
+          echo "STATUS=$STATUS" >> diag/build.status
+
+      - name: Upload build diagnostics artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-diagnostics
+          path: diag/
+          retention-days: 1
 
       - name: Publish to GitHub Release
         env:
