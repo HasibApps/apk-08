@@ -15,10 +15,10 @@ env:
   KEY_PASSWORD: VeaxAI@2026ReleaseKey!
   GRADLE_VERSION: 8.7
   CMDLINE_TOOLS_URL: https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
-  ANDROID_SDK_ROOT: ${{ runner.temp }}/android-sdk   # fallback, overridden below
 
 jobs:
   build-release:
+    if: "!contains(github.event.head_commit.message, '[diag]')"
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -91,6 +91,27 @@ jobs:
           status=$?
           tail -40 /tmp/build.log
           exit $status
+
+      - name: Capture diagnostics to diag branch (failure only)
+        if: failure()
+        run: |
+          {
+            echo "github.run_id=${{ github.run_id }}"
+            echo "github.run_attempt=${{ github.run_attempt }}"
+            echo "=== java ==="; java -version 2>&1 || true
+            echo "=== gradle ==="; gradle --version 2>&1 | head -6 || true
+            echo "=== ANDROID_SDK_ROOT ==="; echo "${ANDROID_SDK_ROOT:-<unset>}"; ls -d "${ANDROID_SDK_ROOT}" 2>&1 || true
+            echo "=== cmdline-tools ==="; ls "${ANDROID_SDK_ROOT}/cmdline-tools" 2>&1 || true
+            echo "=== keystore ==="; ls -l "$KEYSTORE_PATH" 2>&1 || true
+          } > run-diagnostics.txt
+          git config user.email "github-actions@github.com"
+          git config user.name "GitHub Actions"
+          BRANCH="diagnostics-run-${{ github.run_id }}"
+          git checkout -b "$BRANCH"
+          git add run-diagnostics.txt
+          git commit -m "[diag] capture run ${{ github.run_id }} diagnostics"
+          remote="https://x-access-token:${{ github.token }}@github.com/HasibApps/apk-08.git"
+          git push "$remote" "$BRANCH" 2>&1 | tail -3 || true
 
       - name: Save diagnostics
         if: always()
