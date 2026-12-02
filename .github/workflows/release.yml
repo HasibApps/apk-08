@@ -23,6 +23,12 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: progress 1 checkout
+        run: |
+          git config user.email "actions@github.com"
+          git config user.name "GitHub Actions"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/HasibApps/apk-08.git" HEAD:diag-1-checkout 2>&1 | tail -2 || echo "P1_FAILED"
+
       - name: Install Gradle
         run: |
           wget -q "https://services.gradle.org/distributions/gradle-${GRADLE_VERSION}-bin.zip" -O /tmp/gradle.zip
@@ -30,20 +36,32 @@ jobs:
           echo "/opt/gradle-${GRADLE_VERSION}/bin" >> "$GITHUB_PATH"
           gradle --version | head -5
 
+      - name: progress 2 gradle
+        run: |
+          git config user.email "actions@github.com"
+          git config user.name "GitHub Actions"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/HasibApps/apk-08.git" HEAD:diag-2-gradle 2>&1 | tail -2 || echo "P2_FAILED"
+
       - name: Install Android SDK commandline tools
         run: |
           SDK_ROOT="$HOME/android-sdk"
           CT="$SDK_ROOT/cmdline-tools"
           mkdir -p "$CT"
           wget -q "$CMDLINE_TOOLS_URL" -O /tmp/cmdlinetools.zip
-          unzip -q -o -d "$CT" /tmp/cmdlinetools.zip            # extracts CT/cmdline-tools/{bin,lib,...}
+          unzip -q -o -d "$CT" /tmp/cmdlinetools.zip
           mkdir -p "$CT/latest"
-          mv "$CT/cmdline-tools"/* "$CT/latest/"                # CT/latest/bin/sdkmanager
+          mv "$CT/cmdline-tools"/* "$CT/latest/"
           echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
           echo "$CT/latest/bin" >> "$GITHUB_PATH"
           yes | sdkmanager --sdk_root="$SDK_ROOT" "platforms;android-34" "build-tools;34.0.0" >/dev/null 2>&1
           yes | sdkmanager --sdk_root="$SDK_ROOT" --licenses >/dev/null 2>&1
           sdkmanager --version
+
+      - name: progress 3 sdk
+        run: |
+          git config user.email "actions@github.com"
+          git config user.name "GitHub Actions"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/HasibApps/apk-08.git" HEAD:diag-3-sdk 2>&1 | tail -2 || echo "P3_FAILED"
 
       - name: Prepare signing keystore (generate once if missing)
         id: keystore
@@ -63,6 +81,12 @@ jobs:
           fi
           ls -l "$KEYSTORE_PATH"
 
+      - name: progress 4 keystore
+        run: |
+          git config user.email "actions@github.com"
+          git config user.name "GitHub Actions"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/HasibApps/apk-08.git" HEAD:diag-4-keystore 2>&1 | tail -2 || echo "P4_FAILED"
+
       - name: Upload signing keystore artifact (first run only)
         if: steps.keystore.outputs.keystore_source == 'generated'
         uses: actions/upload-artifact@v4
@@ -78,7 +102,20 @@ jobs:
           RELEASE_STORE_PASSWORD: ${{ env.STORE_PASSWORD }}
           RELEASE_KEY_ALIAS: ${{ env.KEY_ALIAS }}
           RELEASE_KEY_PASSWORD: ${{ env.KEY_PASSWORD }}
-        run: gradle :app:assembleRelease --no-daemon --console=plain
+        run: |
+          gradle :app:assembleRelease --no-daemon --console=plain > /tmp/build.log 2>&1
+          status=$?
+          echo $status > /tmp/build.status
+          tail -60 /tmp/build.log
+          exit $status
+
+      - name: progress 5 build result (always)
+        if: always()
+        run: |
+          STATUS=$(cat /tmp/build.status 2>/dev/null || echo unknown)
+          git config user.email "actions@github.com"
+          git config user.name "GitHub Actions"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/HasibApps/apk-08.git" HEAD:diag-5-build-$STATUS 2>&1 | tail -2 || echo "P5_FAILED"
 
       - name: Publish to GitHub Release
         env:
