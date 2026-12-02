@@ -18,7 +18,7 @@ env:
   ANDROID_HOME: /usr/local/lib/android/sdk
 
 jobs:
-  build-release:
+  build:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -65,7 +65,7 @@ jobs:
           fi
           ls -l "$KEYSTORE_PATH"
 
-      - name: Build release APK (capture log; step itself never fails)
+      - name: Build release APK (capture log; never fails the job)
         working-directory: VeaxAI
         env:
           RELEASE_STORE_FILE: veax-release.keystore
@@ -73,19 +73,69 @@ jobs:
           RELEASE_KEY_ALIAS: ${{ env.KEY_ALIAS }}
           RELEASE_KEY_PASSWORD: ${{ env.KEY_PASSWORD }}
         run: |
+          set +e
           gradle :app:assembleRelease --no-daemon --console=plain --stacktrace > /tmp/build.log 2>&1
           status=$?
           echo $status > /tmp/build.status
           echo "BUILD_STATUS=$status"
           tail -100 /tmp/build.log || true
 
-      - name: Publish result (APK on success, build log on failure)
+      - name: Stage build result for publishing
         if: always()
+        run: |
+          cp /tmp/build.log build-log.txt 2>/dev/null || echo 'no build log available' > build-log.txt
+          cp /tmp/build.status build-status.txt 2>/dev/null || echo 1 > build-status.txt
+          APK="VeaxAI/app/build/outputs/apk/release/app-release.apk"
+          if [ -f "$APK" ]; then
+            echo "BUILD_OK=1" > build-ok.txt
+            ls -l "$APK"
+          else
+            echo "BUILD_OK=0" > build-ok.txt
+            echo "no APK produced"
+          fi
+
+      - name: Upload build result artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-result
+          path: |
+            build-log.txt
+            build-status.txt
+            build-ok.txt
+          retention-days: 7
+
+      - name: Upload APK artifact (if built)
+        if: always()
+        run: |
+          if [ -f "VeaxAI/app/build/outputs/apk/release/app-release.apk" ]; then
+            echo "APK_EXISTS=1" > apk-ok.txt
+          else
+            echo "APK_EXISTS=0" > apk-ok.txt
+          fi
+        # the APK itself is published from the publish job via download-artifact
+
+  publish:
+    needs: [build]
+    runs-on: ubuntu-latest
+    if: always()
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download build result artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: build-result
+          path: ./build-artifact
+
+      - name: Publish result (APK on success, build log on failure)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          STATUS=$(cat /tmp/build.status 2>/dev/null || echo 1)
-          APK="VeaxAI/app/build/outputs/apk/release/app-release.apk"
+          STATUS=$(cat build-artifact/build-status.txt 2>/dev/null || echo 1)
+          BUILD_OK=$(cat build-artifact/build-ok.txt 2>/dev/null || echo 0)
+          APK="build-artifact/VeaxAI/app/build/outputs/apk/release/app-release.apk"
           NOTES="VeaxAI Phase 1 — signed release APK
 
 Package: com.veax.ai
@@ -95,29 +145,22 @@ Signed with the project release keystore — the same signing key is kept for ev
 
 Download the APK from the assets below and install on any Android 8.0+ device."
 
-          if [ "$STATUS" = "0" ] && [ -f "$APK" ]; then
+          if [ "$STATUS" = "0" ] && [ "$BUILD_OK" = "1" ] && [ -f "$APK" ]; then
             echo "::group::Build succeeded — publishing APK"
+            cp "$APK" veaxai-release.apk
             if gh release view "v0.1.0" >/dev/null 2>&1; then
-              gh release upload "v0.1.0" "$APK" --clobber
+              gh release upload "v0.1.0" veaxai-release.apk --clobber
               echo "✅ Updated existing release: v0.1.0"
             else
-              gh release create "v0.1.0" "$APK" --title "VeaxAI v0.1.0" --notes "$NOTES"
+              gh release create "v0.1.0" veaxai-release.apk --title "VeaxAI v0.1.0" --notes "$NOTES"
               echo "✅ Created release: v0.1.0"
             fi
             echo "::endgroup::"
           else
-            echo "::group::Build failed (status $STATUS) — publishing build log as release"
-            cp /tmp/build.log build-log.txt 2>/dev/null || echo 'no build log available' > build-log.txt
-            # Minimal diag-proven command:
-            echo "diag-style ${{ github.run_id }}" > notes.txt
-            gh release create "diagstyle-${{ github.run_id }}" --title "diagstyle ${{ github.run_id }}" --notes-file notes.txt 2>&1 || echo "DIAGSTYLE_RC_FAILED=$?"
-            # Real channel (push to existing arena branch, proven writable):
-            git config user.email "actions@github.com"
-            git config user.name "GitHub Actions"
-            git add build-log.txt
-            git commit -m "build log run ${{ github.run_id }}" >/dev/null 2>&1 || true
-            git push origin HEAD 2>&1 | tail -2 || echo "PUSH_LOG_FAILED"
-            echo "✅ Build log saved as build-log.txt on arena branch (run ${{ github.run_id }})"
+            echo "::group::Build failed (status $STATUS, build_ok=$BUILD_OK) — publishing build log"
+            cp build-artifact/build-log.txt build-log.txt 2>/dev/null || echo 'no build log available' > build-log.txt
+            gh release create "v0.1.0-buildlog-${{ github.run_id }}" --title "Build log ${{ github.run_id }}" --notes-file build-log.txt
+            echo "✅ Build log release: v0.1.0-buildlog-${{ github.run_id }}"
             echo "::endgroup::"
             exit 1
           fi
