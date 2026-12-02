@@ -26,4 +26,11 @@ jobs:
           git config user.name "GitHub Actions"
           git add net2.txt
           git commit -m "net2" >/dev/null 2>&1 || true
-          git push -f "https://x-access-token:${{ github.token }}@github.com/HasibApps/apk-08.git" HEAD:net2-ok 2>&1 | tail -2 || echo "PUSH_FAILED"
+          for i in 1 2 3 4 5; do
+            if git push -f "https://x-access-token:${{ github.token }}@github.com/HasibApps/apk-08.git" HEAD:net2-ok >/tmp/push.out 2>&1; then
+              cat /tmp/push.out | tail -2
+              break
+            fi
+            cat /tmp/push.out | tail -2
+            sleep 5
+          done || echo "PUSH_FAILED"
