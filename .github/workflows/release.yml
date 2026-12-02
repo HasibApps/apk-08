@@ -79,7 +79,8 @@ jobs:
           echo "BUILD_STATUS=$status"
           tail -100 /tmp/build.log || true
 
-      - name: Publish result (APK on success, build log branch on failure)
+      - name: Publish result (APK on success, build log on failure)
+        if: always()
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
