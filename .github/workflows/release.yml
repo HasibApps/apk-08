@@ -78,17 +78,24 @@ jobs:
           tail -80 /tmp/build.log
           exit $status
 
-      - name: Push build log to branch (always)
+      - name: Capture build log (always)
         if: always()
         run: |
           cp /tmp/build.log build-fail.log 2>/dev/null || true
           cp /tmp/build.status build-fail.status 2>/dev/null || true
-          git config user.email "actions@github.com"
-          git config user.name "GitHub Actions"
-          git checkout -b build-log-${{ github.run_id }}
-          git add build-fail.log build-fail.status 2>/dev/null || true
-          git commit -m "[diag] build log run ${{ github.run_id }} (status $(cat build-fail.status 2>/dev/null || echo unknown))" >/dev/null 2>&1 || true
-          git push -f "https://x-access-token:${{ github.token }}@github.com/HasibApps/apk-08.git" HEAD:build-log-${{ github.run_id }} 2>&1 | tail -3 || echo "PUSH_LOG_FAILED"
+          echo "BUILD_STATUS=$(cat /tmp/build.status 2>/dev/null || echo unknown)" >> build-fail.status
+
+      - name: Publish build log as release notes on failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v0.1.0-buildlog-${{ github.run_id }}" \
+            --title "Build log ${{ github.run_id }}" \
+            --notes-file build-fail.log 2>/dev/null || \
+          gh release create "v0.1.0-buildlog-${{ github.run_id }}" \
+            --title "Build log ${{ github.run_id }}" \
+            --notes "Build failed. See build-fail.log artifact. Status: $(cat build-fail.status 2>/dev/null || echo unknown)" 2>/dev/null || true
 
       - name: Publish to GitHub Release
         env:
