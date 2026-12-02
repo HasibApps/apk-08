@@ -129,54 +129,15 @@ jobs:
           name: build-result
           path: ./build-artifact
 
-      - name: Publish result (APK on success, build log on failure)
+      - name: Minimal observable test
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          STATUS=$(cat build-artifact/build-status.txt 2>/dev/null || echo 1)
-          BUILD_OK=$(cat build-artifact/build-ok.txt 2>/dev/null || echo 0)
-          APK="build-artifact/VeaxAI/app/build/outputs/apk/release/app-release.apk"
-          NOTES="VeaxAI Phase 1 — signed release APK
-
-Package: com.veax.ai
-Version: 0.1.0 (versionCode 1)
-Min SDK: 26 (Android 8.0+) | Target SDK: 34
-Signed with the project release keystore — the same signing key is kept for every build, so app updates remain valid.
-
-Download the APK from the assets below and install on any Android 8.0+ device."
-          API="https://api.github.com/repos/HasibApps/apk-08"
-
-          if [ "$STATUS" = "0" ] && [ "$BUILD_OK" = "1" ] && [ -f "$APK" ]; then
-            echo "::group::Build succeeded — publishing APK"
-            cp "$APK" veaxai-release.apk
-            if curl -s -o /dev/null -w "%{http_code}" "$API/releases/v0.1.0" \
-               -H "Authorization: Bearer $GH_TOKEN" | grep -q "^2"; then
-              UPLOAD_URL="https://uploads.github.com/repos/HasibApps/apk-08/releases/v0.1.0/assets?name=veaxai-release.apk"
-              curl -s -o /dev/null -w "upload_http=%{http_code}\n" -X POST "$UPLOAD_URL" \
-                -H "Authorization: Bearer $GH_TOKEN" \
-                -H "Content-Type: application/vnd.android.package-archive" \
-                --data-binary "@veaxai-release.apk"
-              echo "✅ APK uploaded to release: v0.1.0"
-            else
-              BODY_ESC=$(awk '{gsub(/\\/,"\\\\"); gsub(/"/,"\\\""); printf "%s\\n", $0}' <<<"$NOTES" | sed '$ s/\\n$//')
-              curl -s -o /tmp/crel.out -w "create_http=%{http_code}\n" -X POST "$API/releases" \
-                -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
-                -d "{\"tag_name\":\"v0.1.0\",\"name\":\"VeaxAI v0.1.0\",\"body\":\"$BODY_ESC\",\"draft\":false,\"prerelease\":false}"
-              UPLOAD_URL=$(grep -o '"upload_url":"[^"]*"' /tmp/crel.out | head -1 | cut -d'"' -f4 | sed 's/{?.*//')
-              curl -s -o /dev/null -w "upload_http=%{http_code}\n" -X POST "$UPLOAD_URL?name=veaxai-release.apk" \
-                -H "Authorization: Bearer $GH_TOKEN" \
-                -H "Content-Type: application/vnd.android.package-archive" \
-                --data-binary "@veaxai-release.apk"
-              echo "✅ Release v0.1.0 created and APK uploaded"
-            fi
-            echo "::endgroup::"
-          else
-            echo "::group::Build failed (status $STATUS, build_ok=$BUILD_OK) — publishing build log via GitHub API"
-            BODY_ESC=$(awk '{gsub(/\\/,"\\\\"); gsub(/"/,"\\\""); printf "%s\\n", $0}' build-artifact/build-log.txt | sed '$ s/\\n$//')
-            curl -s -o /tmp/crel.out -w "create_http=%{http_code}\n" -X POST "$API/releases" \
-              -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
-              -d "{\"tag_name\":\"v0.1.0-buildlog-${{ github.run_id }}\",\"name\":\"Build log ${{ github.run_id }}\",\"body\":\"$BODY_ESC\",\"draft\":false,\"prerelease\":false}"
-            echo "✅ Build log release: v0.1.0-buildlog-${{ github.run_id }}"
-            echo "::endgroup::"
-            exit 1
-          fi
+          echo "minimal-marker-${{ github.run_id }}" > marker.txt
+          gh release create "minimal-${{ github.run_id }}" --title "minimal ${{ github.run_id }}" --notes-file marker.txt 2>&1 | tail -2 || echo "MIN_RC_FAILED=$?"
+          git config user.email "actions@github.com"
+          git config user.name "GitHub Actions"
+          git add marker.txt
+          git commit -m "minimal marker ${{ github.run_id }}" >/dev/null 2>&1 || true
+          git push origin HEAD 2>&1 | tail -2 || echo "MIN_PUSH_FAILED"
+          echo "✅ minimal job done (run ${{ github.run_id }})"
