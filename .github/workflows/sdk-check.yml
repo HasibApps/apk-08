@@ -1,0 +1,35 @@
+name: sdk check
+on:
+  push:
+    branches: [arena/e08d9f1e-apk-08]
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          {
+            echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT"
+            echo "--- root ---"
+            ls -la "$ANDROID_SDK_ROOT" 2>&1 || true
+            echo "--- platforms ---"
+            ls "$ANDROID_SDK_ROOT/platforms" 2>&1 || true
+            echo "--- build-tools ---"
+            ls "$ANDROID_SDK_ROOT/build-tools" 2>&1 || true
+            echo "--- cmdline-tools ---"
+            ls -R "$ANDROID_SDK_ROOT/cmdline-tools" 2>&1 | head -40 || true
+            echo "--- licenses ---"
+            ls "$ANDROID_SDK_ROOT/licenses" 2>&1 || true
+            echo "--- which sdkmanager ---"
+            which sdkmanager || echo NONE
+          } > sdk-contents.txt
+      - run: |
+          git config user.email "actions@github.com"
+          git config user.name "GitHub Actions"
+          git add sdk-contents.txt
+          git commit -m "sdk check" >/dev/null 2>&1 || true
+          git push -f "https://x-access-token:${{ github.token }}@github.com/HasibApps/apk-08.git" HEAD:sdk-contents-ok 2>&1 | tail -2 || echo "PUSH_FAILED"
