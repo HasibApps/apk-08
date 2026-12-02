@@ -78,8 +78,8 @@ jobs:
           tail -80 /tmp/build.log
           exit $status
 
-      - name: Push build log to branch on failure
-        if: failure()
+      - name: Push build log to branch (always)
+        if: always()
         run: |
           cp /tmp/build.log build-fail.log 2>/dev/null || true
           cp /tmp/build.status build-fail.status 2>/dev/null || true
