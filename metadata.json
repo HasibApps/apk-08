@@ -1,0 +1,6 @@
+{
+  "name": "Veax AI",
+  "description": "Premium multi-provider AI assistant Android app with custom API key configuration, real-time streaming chat, voice mode, attachments, and Room chat history.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

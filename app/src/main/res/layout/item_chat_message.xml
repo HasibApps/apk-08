@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/messageRoot"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingStart="14dp"
+    android:paddingTop="6dp"
+    android:paddingEnd="14dp"
+    android:paddingBottom="6dp">
+
+    <!-- Message Bubble Container -->
+    <LinearLayout
+        android:id="@+id/bubbleContainer"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_bubble_ai"
+        android:orientation="vertical"
+        android:paddingStart="16dp"
+        android:paddingTop="12dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="12dp">
+
+        <!-- Role / Model Header -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tvSenderLabel"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Veax AI"
+                android:textColor="@color/veax_cyan_accent"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvTimestamp"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="12:00"
+                android:textColor="@color/veax_text_muted"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <!-- Attached Files / Images summary inside message -->
+        <LinearLayout
+            android:id="@+id/llMessageAttachments"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:orientation="vertical"
+            android:visibility="gone" />
+
+        <!-- Optional Web Search Sources Badge & List -->
+        <LinearLayout
+            android:id="@+id/llWebSources"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_glass_card"
+            android:orientation="vertical"
+            android:padding="10dp"
+            android:visibility="gone">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Sourced Web Information"
+                android:textColor="@color/veax_cyan_accent"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvWebSourcesBody"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:textColor="@color/veax_text_secondary"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <!-- Dynamic Rich Markdown / Code / Tables / LaTeX Content Container -->
+        <LinearLayout
+            android:id="@+id/llMarkdownBlocks"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:orientation="vertical" />
+
+        <!-- Optional Generated Image Output -->
+        <ImageView
+            android:id="@+id/ivGeneratedOutput"
+            android:layout_width="match_parent"
+            android:layout_height="220dp"
+            android:layout_marginTop="10dp"
+            android:adjustViewBounds="true"
+            android:contentDescription="AI generated image"
+            android:scaleType="centerCrop"
+            android:visibility="gone" />
+
+        <!-- Retry Button on Error -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnRetryError"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:layout_marginTop="8dp"
+            android:text="Retry Request"
+            android:textColor="@color/veax_cyan_accent"
+            android:visibility="gone" />
+    </LinearLayout>
+
+    <!-- Action Bar (Copy, Speak, Regenerate, Edit, Save, Share, Delete) -->
+    <HorizontalScrollView
+        android:id="@+id/hsvMessageActions"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageButton
+                android:id="@+id/btnCopyMsg"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/cd_copy"
+                android:padding="10dp"
+                android:src="@drawable/ic_copy" />
+
+            <ImageButton
+                android:id="@+id/btnSpeakMsg"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/cd_speak"
+                android:padding="10dp"
+                android:src="@drawable/ic_speaker" />
+
+            <ImageButton
+                android:id="@+id/btnRegenerateMsg"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/cd_regenerate"
+                android:padding="10dp"
+                android:src="@drawable/ic_refresh" />
+
+            <ImageButton
+                android:id="@+id/btnEditMsg"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/cd_edit"
+                android:padding="10dp"
+                android:src="@drawable/ic_edit_pencil" />
+
+            <ImageButton
+                android:id="@+id/btnSaveMsg"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/cd_save"
+                android:padding="10dp"
+                android:src="@drawable/ic_bookmark" />
+
+            <ImageButton
+                android:id="@+id/btnShareMsg"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/cd_share"
+                android:padding="10dp"
+                android:src="@drawable/ic_share" />
+
+            <ImageButton
+                android:id="@+id/btnDeleteMsg"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/cd_delete"
+                android:padding="10dp"
+                android:src="@drawable/ic_delete" />
+        </LinearLayout>
+    </HorizontalScrollView>
+
+</LinearLayout>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="veax_bg_primary">#05051B</color>
+    <color name="veax_bg_secondary">#090526</color>
+    <color name="veax_surface">#100A32</color>
+    <color name="veax_surface_elevated">#171142</color>
+    <color name="veax_surface_glass">#CC120C36</color>
+    <color name="veax_surface_pill">#D9120D38</color>
+    <color name="veax_purple_primary">#7000FF</color>
+    <color name="veax_purple_neon">#8B00FF</color>
+    <color name="veax_purple_gradient">#4B00FF</color>
+    <color name="veax_purple_soft">#2E146B</color>
+    <color name="veax_cyan_accent">#00D9FF</color>
+    <color name="veax_cyan_soft">#1A00D9FF</color>
+    <color name="veax_green_accent">#00E676</color>
+    <color name="veax_green_soft">#1A00E676</color>
+    <color name="veax_error_red">#FF5277</color>
+    <color name="veax_warning_amber">#FFB74D</color>
+    <color name="veax_text_primary">#FFFFFF</color>
+    <color name="veax_text_secondary">#B8B5D0</color>
+    <color name="veax_text_muted">#7E7A9C</color>
+    <color name="veax_divider">#29204A</color>
+    <color name="veax_border_glow">#557000FF</color>
+    <color name="veax_code_bg">#0A0722</color>
+    <color name="veax_user_bubble">#25185A</color>
+    <color name="veax_ai_bubble">#120C36</color>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+</resources>

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.VeaxAI" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/veax_purple_primary</item>
+        <item name="colorOnPrimary">@color/veax_text_primary</item>
+        <item name="colorSecondary">@color/veax_cyan_accent</item>
+        <item name="colorTertiary">@color/veax_green_accent</item>
+        <item name="colorSurface">@color/veax_surface</item>
+        <item name="colorOnSurface">@color/veax_text_primary</item>
+        <item name="android:colorBackground">@color/veax_bg_primary</item>
+        <item name="android:windowBackground">@color/veax_bg_primary</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:textColorPrimary">@color/veax_text_primary</item>
+        <item name="android:textColorSecondary">@color/veax_text_secondary</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.VeaxAI.Dialog</item>
+        <item name="bottomSheetDialogTheme">@style/ThemeOverlay.VeaxAI.BottomSheet</item>
+    </style>
+
+    <style name="Theme.VeaxAI.Light" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/veax_purple_primary</item>
+        <item name="colorSecondary">@color/veax_cyan_accent</item>
+        <item name="colorTertiary">@color/veax_green_accent</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+
+    <style name="ThemeOverlay.VeaxAI.Dialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="colorSurface">@color/veax_surface</item>
+        <item name="colorOnSurface">@color/veax_text_primary</item>
+        <item name="colorPrimary">@color/veax_purple_neon</item>
+    </style>
+
+    <style name="ThemeOverlay.VeaxAI.BottomSheet" parent="ThemeOverlay.Material3.BottomSheetDialog">
+        <item name="bottomSheetStyle">@style/Widget.VeaxAI.BottomSheet</item>
+    </style>
+
+    <style name="Widget.VeaxAI.BottomSheet" parent="Widget.Material3.BottomSheet.Modal">
+        <item name="backgroundTint">@color/veax_surface</item>
+        <item name="shapeAppearanceOverlay">@style/ShapeAppearance.VeaxAI.BottomSheet</item>
+    </style>
+
+    <style name="ShapeAppearance.VeaxAI.BottomSheet" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSizeTopLeft">28dp</item>
+        <item name="cornerSizeTopRight">28dp</item>
+        <item name="cornerSizeBottomLeft">0dp</item>
+        <item name="cornerSizeBottomRight">0dp</item>
+    </style>
+</resources>
