@@ -13,7 +13,8 @@ env:
   KEY_ALIAS: veaxrelease
   STORE_PASSWORD: VeaxAI@2026ReleaseStore!
   KEY_PASSWORD: VeaxAI@2026ReleaseKey!
-  # রানারে আগে থেকেই গějiাদল Android SDK এবং Gradle Proton-ইনস্টলড আছে।
+  GRADLE_VERSION: 8.7
+  # রানারে Android SDK Proton-ইনস্টলড আছে।
   ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
 
 jobs:
@@ -22,6 +23,13 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Install Gradle ${{ env.GRADLE_VERSION }}
+        run: |
+          wget -q "https://services.gradle.org/distributions/gradle-${GRADLE_VERSION}-bin.zip" -O /tmp/gradle.zip
+          unzip -q -d /opt /tmp/gradle.zip
+          echo "/opt/gradle-${GRADLE_VERSION}/bin" >> "$GITHUB_PATH"
+          gradle --version | head -5
 
       - name: Set up Android SDK environment
         run: |
