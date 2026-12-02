@@ -1,0 +1,19 @@
+name: diag
+on:
+  push:
+    branches: [arena/e08d9f1e-apk-08]
+  workflow_dispatch:
+
+jobs:
+  d:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          echo "diag run ${{ github.run_id }}" > notes.txt
+          echo "TOKEN_LEN=${#GH_TOKEN}"
+          gh release create "diag-${{ github.run_id }}" --title "diag ${{ github.run_id }}" --notes-file notes.txt 2>&1 || echo "RC_FAILED=$?"
+        env:
+          GH_TOKEN: ${{ github.token }}
