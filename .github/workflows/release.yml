@@ -105,8 +105,8 @@ Download the APK from the assets below and install on any Android 8.0+ device."
             echo "::endgroup::"
           else
             echo "::group::Build failed (status $STATUS) — publishing build log"
-            cat /tmp/build.log > /tmp/build-notes.txt 2>/dev/null || echo 'no build log available' > /tmp/build-notes.txt
-            gh release create "v0.1.0-buildlog-${{ github.run_id }}" --title "Build log ${{ github.run_id }}" --notes-file /tmp/build-notes.txt
+            cat /tmp/build.log > build-notes.txt 2>/dev/null || echo 'no build log available' > build-notes.txt
+            gh release create "v0.1.0-buildlog-${{ github.run_id }}" --title "Build log ${{ github.run_id }}" --notes-file build-notes.txt
             echo "✅ Published build log release: v0.1.0-buildlog-${{ github.run_id }}"
             echo "::endgroup::"
             exit 1
