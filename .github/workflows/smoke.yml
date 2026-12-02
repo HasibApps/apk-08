@@ -1,0 +1,17 @@
+name: smoke test
+on:
+  push:
+    branches: [arena/e08d9f1e-apk-08]
+  workflow_dispatch:
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - name: runner info
+        run: |
+          echo "whoami: $(whoami)"
+          echo "home: $HOME"
+          echo "pwd: $(pwd)"
+          ls -la
+          which java keytool wget unzip git gradle sdkmanager 2>&1 || true
