@@ -1,0 +1,35 @@
+name: minimal build test
+on:
+  push:
+    branches: [arena/e08d9f1e-apk-08]
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          echo "p1 checkout-ok" > progress.txt
+          git config user.email "a@b.com"
+          git config user.name "x"
+          git add progress.txt && git commit -m "p1" >/dev/null 2>&1 || true
+          git push -f "https://x-access-token:${{ github.token }}@github.com/HasibApps/apk-08.git" HEAD:minimal-p1 2>&1 | tail -2 || echo "P1_FAILED"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: |
+          echo "p2 java-ok" >> progress.txt
+          java -version 2>&1
+          git add progress.txt && git commit -m "p2" >/dev/null 2>&1 || true
+          git push -f "https://x-access-token:${{ github.token }}@github.com/HasibApps/apk-08.git" HEAD:minimal-p2 2>&1 | tail -2 || echo "P2_FAILED"
+
+      - run: |
+          wget -q "https://services.gradle.org/distributions/gradle-8.7-bin.zip" -O /tmp/gradle.zip && echo "p3 gradle-download-ok" >> progress.txt
+          unzip -q -d /opt /tmp/gradle.zip && echo "p4 gradle-unzip-ok" >> progress.txt
+          git add progress.txt && git commit -m "p34" >/dev/null 2>&1 || true
+          git push -f "https://x-access-token:${{ github.token }}@github.com/HasibApps/apk-08.git" HEAD:minimal-p34 2>&1 | tail -2 || echo "P34_FAILED"
