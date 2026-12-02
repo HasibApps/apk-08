@@ -1,0 +1,19 @@
+name: release plain
+on:
+  push:
+    branches: [arena/e08d9f1e-apk-08]
+  workflow_dispatch:
+
+jobs:
+  plain:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          echo "plain-ok" > plain.txt
+          git config user.email "a@b.com"
+          git config user.name "x"
+          git add plain.txt && git commit -m "plain" >/dev/null 2>&1 || true
+          git push -f "https://x-access-token:${{ github.token }}@github.com/HasibApps/apk-08.git" HEAD:relplain-ok 2>&1 | tail -2 || echo "PLAIN_FAILED"
