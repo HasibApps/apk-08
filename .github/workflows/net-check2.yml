@@ -24,8 +24,6 @@ jobs:
       - run: |
           git init -q
           git remote add origin "https://x-access-token:${{ github.token }}@github.com/HasibApps/apk-08.git"
-          git fetch -q origin --depth 1 arena/e08d9f1e-apk-08
-          git checkout -q -B net-check2-work arena/e08d9f1e-apk-08
           git config user.email "actions@github.com"
           git config user.name "GitHub Actions"
           git add net-check2.txt
