@@ -26,6 +26,14 @@ jobs:
             ls "$ANDROID_SDK_ROOT/licenses" 2>&1 || true
             echo "--- which sdkmanager ---"
             which sdkmanager || echo NONE
+            echo "--- gradle caches ---"
+            ls ~/.gradle/caches/modules-2/files-2.1 2>/dev/null | head -50 || echo "NO GRADLE CACHE"
+            echo "--- kotlin caches ---"
+            ls ~/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlin 2>/dev/null || echo "NO KOTLIN CACHE"
+            echo "--- androidx caches ---"
+            ls ~/.gradle/caches/modules-2/files-2.1/androidx 2>/dev/null || echo "NO ANDROIDX CACHE"
+            echo "--- wrapper dists ---"
+            ls ~/.gradle/wrapper/dists 2>/dev/null || echo "NO WRAPPER DISTS"
           } > sdk-contents.txt
       - run: |
           git config user.email "actions@github.com"
