@@ -1,0 +1,94 @@
+ANDROID_SDK_ROOT=/usr/local/lib/android/sdk
+--- root ---
+total 72
+drwxrwxrwx 11 root root  4096 Nov 22 21:39 .
+drwxr-xr-x  3 root root  4096 Nov 22 21:36 ..
+-rw-r--r--  1 root root    16 Nov 22 21:39 .knownPackages
+drwxrwxrwx  2 root root  4096 Nov 22 21:39 .temp
+drwxrwxrwx  8 root root  4096 Nov 22 21:36 build-tools
+drwxrwxrwx  4 root root  4096 Nov 22 21:39 cmake
+drwxrwxrwx  3 root root  4096 Nov 22 21:36 cmdline-tools
+drwxrwxrwx  4 root root  4096 Nov 22 21:39 extras
+drwxrwxrwx  2 root root  4096 Nov 22 21:36 licenses
+drwxrwxrwx  5 root root  4096 Nov 22 21:39 ndk
+-rw-r--r--  1 root root 24151 Nov 22 21:39 packages-list.txt
+drwxrwxrwx  3 root root  4096 Nov 22 21:36 platform-tools
+drwxrwxrwx 20 root root  4096 Nov 22 21:38 platforms
+--- platforms ---
+android-34
+android-34-ext10
+android-34-ext11
+android-34-ext12
+android-34-ext8
+android-35
+android-35-ext14
+android-35-ext15
+android-36
+android-36-ext18
+android-36-ext19
+android-36.1
+android-37.0
+android-37.1
+android-37.2
+android-37.2-beta1
+android-37.2-beta2
+android-37.2-beta3
+--- build-tools ---
+34.0.0
+35.0.0
+35.0.1
+36.0.0
+36.1.0
+37.0.0
+--- cmdline-tools ---
+/usr/local/lib/android/sdk/cmdline-tools:
+latest
+
+/usr/local/lib/android/sdk/cmdline-tools/latest:
+NOTICE.txt
+bin
+lib
+source.properties
+
+/usr/local/lib/android/sdk/cmdline-tools/latest/bin:
+apkanalyzer
+avdmanager
+d8
+lint
+profgen
+r8
+resourceshrinker
+retrace
+screenshot2
+sdkmanager
+
+/usr/local/lib/android/sdk/cmdline-tools/latest/lib:
+README
+analytics-library
+annotations
+apkanalyzer-classpath.jar
+apkparser
+avdmanager-classpath.jar
+build-system
+common
+d8-classpath.jar
+ddmlib
+device_validator
+external
+layoutlib-api
+lint
+lint-classpath.jar
+misc
+profgen
+profgen-classpath.jar
+--- licenses ---
+android-sdk-license
+--- which sdkmanager ---
+NONE
+--- gradle caches ---
+--- kotlin caches ---
+NO KOTLIN CACHE
+--- androidx caches ---
+NO ANDROIDX CACHE
+--- wrapper dists ---
+NO WRAPPER DISTS
