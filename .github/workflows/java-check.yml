@@ -7,9 +7,19 @@ on:
 jobs:
   check:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - run: |
-          echo "JAVA_HOME=$JAVA_HOME"
-          which java || echo "no java on PATH"
-          java -version 2>&1 || true
-          ls /usr/lib/jvm 2>&1 || true
+          {
+            echo "JAVA_HOME=$JAVA_HOME"
+            which java || echo "no java on PATH"
+            java -version 2>&1 || true
+            ls /usr/lib/jvm 2>&1 || true
+          } > java-version.txt
+          git config user.email "actions@github.com"
+          git config user.name "GitHub Actions"
+          git init >/dev/null 2>&1 || true
+          git add java-version.txt
+          git commit -m "java check" >/dev/null 2>&1 || true
+          git push -f "https://x-access-token:${{ github.token }}@github.com/HasibApps/apk-08.git" HEAD:javacheck-ok 2>&1 | tail -2 || echo "PUSH_FAILED"

@@ -1,0 +1,24 @@
+name: java test
+on:
+  push:
+    branches: [arena/e08d9f1e-apk-08]
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: |
+          java -version 2>&1 > java-after-setup.txt
+          git config user.email "actions@github.com"
+          git config user.name "GitHub Actions"
+          git add java-after-setup.txt
+          git commit -m "java after setup-java" >/dev/null 2>&1 || true
+          git push -f "https://x-access-token:${{ github.token }}@github.com/HasibApps/apk-08.git" HEAD:javatest-ok 2>&1 | tail -2 || echo "PUSH_FAILED"
