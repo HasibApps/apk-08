@@ -34,13 +34,21 @@ jobs:
           wget -q "https://services.gradle.org/distributions/gradle-${GRADLE_VERSION}-bin.zip" -O /tmp/gradle.zip
           unzip -q -d /opt /tmp/gradle.zip
           echo "/opt/gradle-${GRADLE_VERSION}/bin" >> "$GITHUB_PATH"
-          gradle --version | head -5
 
-      - name: progress 2 gradle
+      - name: progress 2a gradle-installed
         run: |
           git config user.email "actions@github.com"
           git config user.name "GitHub Actions"
-          git push -f "https://x-access-token:${{ github.token }}@github.com/HasibApps/apk-08.git" HEAD:diag-2-gradle 2>&1 | tail -2 || echo "P2_FAILED"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/HasibApps/apk-08.git" HEAD:diag-2a-installed 2>&1 | tail -2 || echo "P2A_FAILED"
+
+      - name: Gradle version
+        run: gradle --version | head -5
+
+      - name: progress 2b gradle-version
+        run: |
+          git config user.email "actions@github.com"
+          git config user.name "GitHub Actions"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/HasibApps/apk-08.git" HEAD:diag-2b-version 2>&1 | tail -2 || echo "P2B_FAILED"
 
       - name: Install Android SDK commandline tools
         run: |
