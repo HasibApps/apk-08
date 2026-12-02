@@ -11,7 +11,14 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
+      - run: |
+          echo "=== gh auth status ==="
+          gh auth status 2>&1 || true
+          echo "=== whoami (api) ==="
+          gh api /user -q '.login' 2>&1 || true
       - run: echo "dummy-apk" > dummy.apk
       - run: |
           gh release create v0.1.0 dummy.apk --title "Test Release" --notes "gh create test"
           echo "CREATE_EXIT=$?"
+        env:
+          GH_TOKEN: ${{ github.token }}
