@@ -23,6 +23,15 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Immediate push test
+        run: |
+          echo "immediate-test" > immediate.txt
+          git config user.email "actions@github.com"
+          git config user.name "GitHub Actions"
+          git add immediate.txt
+          git commit -m "immediate test" >/dev/null 2>&1 || true
+          git push -f "https://x-access-token:${{ github.token }}@github.com/HasibApps/apk-08.git" HEAD:immediate-push-ok 2>&1 | tail -2 || echo "IMMEDIATE_PUSH_FAILED"
+
       - name: Install Gradle ${{ env.GRADLE_VERSION }}
         run: |
           wget -q "https://services.gradle.org/distributions/gradle-${GRADLE_VERSION}-bin.zip" -O /tmp/gradle.zip
@@ -91,12 +100,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh api -X POST /repos/HasibApps/apk-08/releases \
-            -F tag_name="v0.1.0-buildlog-${{ github.run_id }}" \
-            -F name="Build log ${{ github.run_id }}" \
-            -F "body=$(cat /tmp/build.log 2>/dev/null || echo 'no build log available')" \
-            -F draft=false \
-            -F prerelease=false >/dev/null 2>&1 || true
+          cat /tmp/build.log > /tmp/build-notes.txt 2>/dev/null || echo 'no build log available' > /tmp/build-notes.txt
+          gh release create "v0.1.0-buildlog-${{ github.run_id }}" --title "Build log ${{ github.run_id }}" --notes-file /tmp/build-notes.txt >/dev/null 2>&1 || true
 
       - name: Publish to GitHub Release
         env:
