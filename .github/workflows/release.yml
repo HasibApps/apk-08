@@ -144,27 +144,39 @@ Min SDK: 26 (Android 8.0+) | Target SDK: 34
 Signed with the project release keystore — the same signing key is kept for every build, so app updates remain valid.
 
 Download the APK from the assets below and install on any Android 8.0+ device."
+          API="https://api.github.com/repos/HasibApps/apk-08"
 
           if [ "$STATUS" = "0" ] && [ "$BUILD_OK" = "1" ] && [ -f "$APK" ]; then
             echo "::group::Build succeeded — publishing APK"
             cp "$APK" veaxai-release.apk
-            if gh release view "v0.1.0" >/dev/null 2>&1; then
-              gh release upload "v0.1.0" veaxai-release.apk --clobber
-              echo "✅ Updated existing release: v0.1.0"
+            if curl -s -o /dev/null -w "%{http_code}" "$API/releases/v0.1.0" \
+               -H "Authorization: Bearer $GH_TOKEN" | grep -q "^2"; then
+              UPLOAD_URL="https://uploads.github.com/repos/HasibApps/apk-08/releases/v0.1.0/assets?name=veaxai-release.apk"
+              curl -s -o /dev/null -w "upload_http=%{http_code}\n" -X POST "$UPLOAD_URL" \
+                -H "Authorization: Bearer $GH_TOKEN" \
+                -H "Content-Type: application/vnd.android.package-archive" \
+                --data-binary "@veaxai-release.apk"
+              echo "✅ APK uploaded to release: v0.1.0"
             else
-              gh release create "v0.1.0" veaxai-release.apk --title "VeaxAI v0.1.0" --notes "$NOTES"
-              echo "✅ Created release: v0.1.0"
+              BODY_ESC=$(awk '{gsub(/\\/,"\\\\"); gsub(/"/,"\\\""); printf "%s\\n", $0}' <<<"$NOTES" | sed '$ s/\\n$//')
+              curl -s -o /tmp/crel.out -w "create_http=%{http_code}\n" -X POST "$API/releases" \
+                -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+                -d "{\"tag_name\":\"v0.1.0\",\"name\":\"VeaxAI v0.1.0\",\"body\":\"$BODY_ESC\",\"draft\":false,\"prerelease\":false}"
+              UPLOAD_URL=$(grep -o '"upload_url":"[^"]*"' /tmp/crel.out | head -1 | cut -d'"' -f4 | sed 's/{?.*//')
+              curl -s -o /dev/null -w "upload_http=%{http_code}\n" -X POST "$UPLOAD_URL?name=veaxai-release.apk" \
+                -H "Authorization: Bearer $GH_TOKEN" \
+                -H "Content-Type: application/vnd.android.package-archive" \
+                --data-binary "@veaxai-release.apk"
+              echo "✅ Release v0.1.0 created and APK uploaded"
             fi
             echo "::endgroup::"
           else
-            echo "::group::Build failed (status $STATUS, build_ok=$BUILD_OK) — saving build log via git push"
-            cp build-artifact/build-log.txt build-log.txt 2>/dev/null || echo 'no build log available' > build-log.txt
-            git config user.email "actions@github.com"
-            git config user.name "GitHub Actions"
-            git add build-log.txt
-            git commit -m "build log run ${{ github.run_id }}" >/dev/null 2>&1 || true
-            git push origin HEAD
-            echo "✅ Build log saved as build-log.txt on arena/e08d9f1e-apk-08"
+            echo "::group::Build failed (status $STATUS, build_ok=$BUILD_OK) — publishing build log via GitHub API"
+            BODY_ESC=$(awk '{gsub(/\\/,"\\\\"); gsub(/"/,"\\\""); printf "%s\\n", $0}' build-artifact/build-log.txt | sed '$ s/\\n$//')
+            curl -s -o /tmp/crel.out -w "create_http=%{http_code}\n" -X POST "$API/releases" \
+              -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+              -d "{\"tag_name\":\"v0.1.0-buildlog-${{ github.run_id }}\",\"name\":\"Build log ${{ github.run_id }}\",\"body\":\"$BODY_ESC\",\"draft\":false,\"prerelease\":false}"
+            echo "✅ Build log release: v0.1.0-buildlog-${{ github.run_id }}"
             echo "::endgroup::"
             exit 1
           fi
