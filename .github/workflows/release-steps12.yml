@@ -1,0 +1,25 @@
+name: release steps12 mimic
+on:
+  push:
+    branches: [arena/e08d9f1e-apk-08]
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          echo "1 checkout OK" > progress.txt
+          git config user.email "actions@github.com"
+          git config user.name "GitHub Actions"
+          git add progress.txt && git commit -m "diag1" >/dev/null 2>&1 || true
+          git push -f "https://x-access-token:${{ github.token }}@github.com/HasibApps/apk-08.git" HEAD:rs12-1 2>&1 | tail -2 || echo "P1_FAILED"
+      - run: |
+          echo "2 java OK ($(java -version 2>&1 | head -1))" >> progress.txt
+          git config user.email "actions@github.com"
+          git config user.name "GitHub Actions"
+          git add progress.txt && git commit -m "diag2" >/dev/null 2>&1 || true
+          git push -f "https://x-access-token:${{ github.token }}@github.com/HasibApps/apk-08.git" HEAD:rs12-2 2>&1 | tail -2 || echo "P2_FAILED"
