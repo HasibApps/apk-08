@@ -84,17 +84,17 @@ jobs:
           tail -80 /tmp/build.log
           exit $status
 
-      - name: Save build log on failure
-        if: failure()
+      - name: Report build status and save log (always)
+        if: always()
         run: |
-          cp /tmp/build.log build-fail.log 2>/dev/null || true
-          cp /tmp/build.status build-fail.status 2>/dev/null || true
+          STATUS=$(cat /tmp/build.status 2>/dev/null || echo unknown)
+          cp /tmp/build.log build.log 2>/dev/null || true
           git config user.email "actions@github.com"
           git config user.name "GitHub Actions"
-          git checkout -b build-fail-logs-${{ github.run_id }}
-          git add build-fail.log build-fail.status 2>/dev/null || true
-          git commit -m "[diag] build log run ${{ github.run_id }}" >/dev/null 2>&1 || true
-          git push -f "https://x-access-token:${{ github.token }}@github.com/HasibApps/apk-08.git" HEAD:build-fail-logs-${{ github.run_id }} 2>&1 | tail -3 || echo "PUSH_LOG_FAILED"
+          git checkout -b build-report-${{ github.run_id }}
+          git add build.log 2>/dev/null || true
+          git commit -m "[diag] build report status=$STATUS run=${{ github.run_id }}" >/dev/null 2>&1 || true
+          git push -f "https://x-access-token:${{ github.token }}@github.com/HasibApps/apk-08.git" HEAD:build-report-${{ github.run_id }} 2>&1 | tail -3 || echo "PUSH_REPORT_FAILED"
 
       - name: Publish to GitHub Release
         env:
