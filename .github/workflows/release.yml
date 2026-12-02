@@ -24,21 +24,15 @@ jobs:
 
       - name: progress 1 checkout
         run: |
-          echo "1 checkout OK" > progress.txt
+          echo "1 checkout OK (java: $(java -version 2>&1 | head -1))" > progress.txt
           git config user.email "actions@github.com"
           git config user.name "GitHub Actions"
           git add progress.txt && git commit -m "diag1" >/dev/null 2>&1 || true
           git push -f "https://x-access-token:${{ github.token }}@github.com/HasibApps/apk-08.git" HEAD:diag-1-checkout 2>&1 | tail -2 || echo "P1_FAILED"
 
-      - name: Set up JDK 17
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 17
-
       - name: progress 2 java
         run: |
-          echo "2 java OK" >> progress.txt
+          echo "2 java OK ($(java -version 2>&1 | head -1))" >> progress.txt
           git add progress.txt && git commit -m "diag2" >/dev/null 2>&1 || true
           git push -f "https://x-access-token:${{ github.token }}@github.com/HasibApps/apk-08.git" HEAD:diag-2-java 2>&1 | tail -2 || echo "P2_FAILED"
 
