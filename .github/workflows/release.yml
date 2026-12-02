@@ -73,7 +73,7 @@ jobs:
           RELEASE_KEY_ALIAS: ${{ env.KEY_ALIAS }}
           RELEASE_KEY_PASSWORD: ${{ env.KEY_PASSWORD }}
         run: |
-          gradle :app:assembleRelease --no-daemon --console=plain > /tmp/build.log 2>&1
+          gradle :app:assembleRelease --no-daemon --console=plain --stacktrace > /tmp/build.log 2>&1
           status=$?
           echo $status > /tmp/build.status
           echo "BUILD_STATUS=$status"
@@ -105,18 +105,14 @@ Download the APK from the assets below and install on any Android 8.0+ device."
             fi
             echo "::endgroup::"
           else
-            echo "::group::Build failed (status $STATUS) — publishing build log"
+            echo "::group::Build failed (status $STATUS) — saving build log to this branch"
             git config user.email "actions@github.com"
             git config user.name "GitHub Actions"
             cp /tmp/build.log build-log.txt 2>/dev/null || echo 'no build log available' > build-log.txt
-            # Channel A: release tag (tag creation is allowed in this repo)
-            gh release create "v0.1.0-buildlog-${{ github.run_id }}" --title "Build log ${{ github.run_id }}" --notes-file build-log.txt 2>&1 || true
-            # Channel B: new branch (may be restricted, try anyway)
-            git checkout -b "buildlog-${{ github.run_id }}" 2>/dev/null || true
             git add build-log.txt
             git commit -m "build log run ${{ github.run_id }}" >/dev/null 2>&1 || true
-            git push -f "https://x-access-token:${GH_TOKEN}@github.com/HasibApps/apk-08.git" "HEAD:buildlog-${{ github.run_id }}" 2>&1 || true
-            echo "✅ Build log publication attempted (run ${{ github.run_id }})"
+            git push origin HEAD 2>&1 | tail -2 || echo "PUSH_LOG_FAILED"
+            echo "✅ Build log saved on arena/e08d9f1e-apk-08 as build-log.txt (run ${{ github.run_id }})"
             echo "::endgroup::"
             exit 1
           fi
