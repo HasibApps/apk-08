@@ -24,11 +24,17 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Mark progress: checkout
+        run: echo ">> checkout OK" >> progress.txt
+
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
+
+      - name: Mark progress: setup-java
+        run: echo ">> setup-java OK" >> progress.txt
 
       - name: Install Gradle
         run: |
@@ -37,21 +43,27 @@ jobs:
           echo "/opt/gradle-${GRADLE_VERSION}/bin" >> "$GITHUB_PATH"
           gradle --version | head -8
 
+      - name: Mark progress: gradle-install
+        run: echo ">> gradle-install OK" >> progress.txt
+
       - name: Install Android SDK commandline tools
         run: |
           SDK_ROOT="$HOME/android-sdk"
           CT="$SDK_ROOT/cmdline-tools"
           mkdir -p "$CT"
           wget -q "$CMDLINE_TOOLS_URL" -O /tmp/cmdlinetools.zip
-          unzip -q -o -d "$CT" /tmp/cmdlinetools.zip            # extracts CT/cmdline-tools/{bin,lib,...}
+          unzip -q -o -d "$CT" /tmp/cmdlinetools.zip
           mkdir -p "$CT/latest"
-          mv "$CT/cmdline-tools"/* "$CT/latest/"                # CT/latest/bin/sdkmanager
+          mv "$CT/cmdline-tools"/* "$CT/latest/"
           echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
           echo "$CT/latest/bin" >> "$GITHUB_PATH"
           yes | sdkmanager --sdk_root="$SDK_ROOT" "platforms;android-34" "build-tools;34.0.0" >/dev/null 2>&1
           yes | sdkmanager --sdk_root="$SDK_ROOT" --licenses >/dev/null 2>&1
           sdkmanager --version
           echo "ANDROID_SDK_ROOT=$SDK_ROOT"
+
+      - name: Mark progress: sdk-install
+        run: echo ">> sdk-install OK" >> progress.txt
 
       - name: Prepare signing keystore (generate once if missing)
         id: keystore
@@ -71,6 +83,9 @@ jobs:
           fi
           ls -l "$KEYSTORE_PATH"
 
+      - name: Mark progress: keystore
+        run: echo ">> keystore OK (${{ steps.keystore.outputs.keystore_source }})" >> progress.txt
+
       - name: Upload signing keystore artifact (first run only)
         if: steps.keystore.outputs.keystore_source == 'generated'
         uses: actions/upload-artifact@v4
@@ -87,15 +102,20 @@ jobs:
           RELEASE_KEY_ALIAS: ${{ env.KEY_ALIAS }}
           RELEASE_KEY_PASSWORD: ${{ env.KEY_PASSWORD }}
         run: |
+          echo ">> build start" >> ../progress.txt
           gradle :app:assembleRelease --no-daemon --console=plain > /tmp/build.log 2>&1
           status=$?
           tail -40 /tmp/build.log
           exit $status
 
+      - name: Mark progress: build
+        run: echo ">> build OK" >> progress.txt
+
       - name: Record diagnostics (always, pushed to diagnostics-last branch)
         if: always()
         run: |
           {
+            echo "=== progress ==="; cat progress.txt 2>/dev/null || true
             echo "github.run_id=${{ github.run_id }}"
             echo "github.run_attempt=${{ github.run_attempt }}"
             echo "=== java ==="; java -version 2>&1 || true
@@ -108,29 +128,10 @@ jobs:
           git config user.email "github-actions@github.com"
           git config user.name "GitHub Actions"
           git checkout -b diagnostics-last
-          git add run-diagnostics.txt
+          git add run-diagnostics.txt progress.txt
           git commit -m "[diag] capture run ${{ github.run_id }} diagnostics" >/dev/null 2>&1 || true
           remote="https://x-access-token:${{ github.token }}@github.com/HasibApps/apk-08.git"
           git push -f "$remote" diagnostics-last 2>&1 | tail -3 || true
-
-      - name: Save diagnostics
-        if: always()
-        run: |
-          {
-            echo "=== java ==="; java -version 2>&1
-            echo "=== gradle ==="; gradle --version 2>&1 | head -5
-            echo "=== sdkmanager ==="; sdkmanager --version 2>&1
-            echo "=== keystore ==="; ls -l "$KEYSTORE_PATH" 2>&1 || true
-            echo "=== apk dir ==="; ls -l "VeaxAI/app/build/outputs/apk/release/" 2>&1 || true
-          } > diagnostics.log
-
-      - name: Upload diagnostics artifact
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: diagnostics
-          path: diagnostics.log
-          retention-days: 1
 
       - name: Publish to GitHub Release
         env:
