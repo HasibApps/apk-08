@@ -13,8 +13,8 @@ env:
   KEY_ALIAS: veaxrelease
   STORE_PASSWORD: VeaxAI@2026ReleaseStore!
   KEY_PASSWORD: VeaxAI@2026ReleaseKey!
-  GRADLE_VERSION: 8.7
-  CMDLINE_TOOLS_URL: https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
+  # রানারে আগে থেকেই গějiাদল Android SDK এবং Gradle Proton-ইনস্টলড আছে।
+  ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
 
 jobs:
   build-release:
@@ -23,26 +23,12 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install Gradle
+      - name: Set up Android SDK environment
         run: |
-          wget -q "https://services.gradle.org/distributions/gradle-${GRADLE_VERSION}-bin.zip" -O /tmp/gradle.zip
-          unzip -q -d /opt /tmp/gradle.zip
-          echo "/opt/gradle-${GRADLE_VERSION}/bin" >> "$GITHUB_PATH"
-
-      - name: Install Android SDK commandline tools
-        run: |
-          SDK_ROOT="$HOME/android-sdk"
-          CT="$SDK_ROOT/cmdline-tools"
-          mkdir -p "$CT"
-          wget -q "$CMDLINE_TOOLS_URL" -O /tmp/cmdlinetools.zip
-          unzip -q -o -d "$CT" /tmp/cmdlinetools.zip
-          mkdir -p "$CT/latest"
-          mv "$CT/cmdline-tools"/* "$CT/latest/"
-          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
-          echo "$CT/latest/bin" >> "$GITHUB_PATH"
-          yes | sdkmanager --sdk_root="$SDK_ROOT" "platforms;android-34" "build-tools;34.0.0" >/dev/null 2>&1
-          yes | sdkmanager --sdk_root="$SDK_ROOT" --licenses >/dev/null 2>&1
-          sdkmanager --version
+          echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT" >> "$GITHUB_ENV"
+          echo "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+          ls "$ANDROID_SDK_ROOT"
+          ls "$ANDROID_SDK_ROOT/platforms" 2>/dev/null || true
 
       - name: Prepare signing keystore (generate once if missing)
         id: keystore
@@ -77,29 +63,7 @@ jobs:
           RELEASE_STORE_PASSWORD: ${{ env.STORE_PASSWORD }}
           RELEASE_KEY_ALIAS: ${{ env.KEY_ALIAS }}
           RELEASE_KEY_PASSWORD: ${{ env.KEY_PASSWORD }}
-        run: |
-          gradle :app:assembleRelease --no-daemon --console=plain > /tmp/build.log 2>&1
-          status=$?
-          echo $status > /tmp/build.status
-          tail -80 /tmp/build.log
-          exit $status
-
-      - name: Report build status and save log artifact (always)
-        if: always()
-        run: |
-          STATUS=$(cat /tmp/build.status 2>/dev/null || echo unknown)
-          mkdir -p diag
-          cp /tmp/build.log diag/build.log 2>/dev/null || true
-          cp /tmp/build.status diag/build.status 2>/dev/null || true
-          echo "STATUS=$STATUS" >> diag/build.status
-
-      - name: Upload build diagnostics artifact
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: build-diagnostics
-          path: diag/
-          retention-days: 1
+        run: gradle :app:assembleRelease --no-daemon --console=plain
 
       - name: Publish to GitHub Release
         env:
