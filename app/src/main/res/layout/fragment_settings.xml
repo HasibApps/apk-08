@@ -1,0 +1,397 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/settingsRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="16dp"
+        android:paddingTop="12dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="32dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageButton
+                android:id="@+id/btnSettingsBack"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="@drawable/bg_circle_glass_button"
+                android:contentDescription="@string/cd_back"
+                android:padding="10dp"
+                android:src="@drawable/ic_back" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:text="App Settings"
+                android:textColor="@color/veax_text_primary"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- Appearance -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:text="Appearance"
+            android:textColor="@color/veax_cyan_accent"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_glass_card"
+            android:orientation="vertical"
+            android:padding="14dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Theme Mode"
+                android:textColor="@color/veax_text_primary"
+                android:textSize="14sp" />
+
+            <Spinner
+                android:id="@+id/spinnerThemeMode"
+                android:layout_width="match_parent"
+                android:layout_height="42dp"
+                android:layout_marginTop="4dp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="Accent Color"
+                android:textColor="@color/veax_text_primary"
+                android:textSize="14sp" />
+
+            <Spinner
+                android:id="@+id/spinnerAccentColor"
+                android:layout_width="match_parent"
+                android:layout_height="42dp"
+                android:layout_marginTop="4dp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="Font Size"
+                android:textColor="@color/veax_text_primary"
+                android:textSize="14sp" />
+
+            <Spinner
+                android:id="@+id/spinnerFontSize"
+                android:layout_width="match_parent"
+                android:layout_height="42dp"
+                android:layout_marginTop="4dp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="Chat Bubble Style"
+                android:textColor="@color/veax_text_primary"
+                android:textSize="14sp" />
+
+            <Spinner
+                android:id="@+id/spinnerBubbleStyle"
+                android:layout_width="match_parent"
+                android:layout_height="42dp"
+                android:layout_marginTop="4dp" />
+        </LinearLayout>
+
+        <!-- AI Preferences -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:text="AI Preferences"
+            android:textColor="@color/veax_purple_neon"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_glass_card"
+            android:orientation="vertical"
+            android:padding="14dp">
+
+            <TextView
+                android:id="@+id/tvActiveProviderSummary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Active Provider: Not configured"
+                android:textColor="@color/veax_text_primary"
+                android:textSize="14sp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnOpenApiCredentials"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="match_parent"
+                android:layout_height="42dp"
+                android:layout_marginTop="8dp"
+                android:text="Manage Default Provider &amp; API Keys"
+                android:textColor="@color/veax_cyan_accent" />
+
+            <EditText
+                android:id="@+id/etSystemInstructions"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/bg_quick_action_pill"
+                android:hint="System Instructions"
+                android:minLines="3"
+                android:padding="12dp"
+                android:textColor="@color/veax_text_primary"
+                android:textColorHint="@color/veax_text_secondary"
+                android:textSize="13sp" />
+
+            <EditText
+                android:id="@+id/etResponseLanguage"
+                android:layout_width="match_parent"
+                android:layout_height="46dp"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/bg_quick_action_pill"
+                android:hint="Response Language (e.g. Auto, English, Spanish)"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:textColor="@color/veax_text_primary"
+                android:textColorHint="@color/veax_text_secondary"
+                android:textSize="13sp" />
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/switchPrefStreaming"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Stream Responses"
+                android:textColor="@color/veax_text_primary" />
+        </LinearLayout>
+
+        <!-- Chat Preferences -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:text="Chat Preferences"
+            android:textColor="@color/veax_green_accent"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_glass_card"
+            android:orientation="vertical"
+            android:padding="14dp">
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/switchSaveHistory"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Save Chat History"
+                android:textColor="@color/veax_text_primary" />
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/switchAutoScroll"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Auto-Scroll During Streaming"
+                android:textColor="@color/veax_text_primary" />
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/switchEnterToSend"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Enter Key to Send"
+                android:textColor="@color/veax_text_primary" />
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/switchMarkdown"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Markdown &amp; LaTeX Rendering"
+                android:textColor="@color/veax_text_primary" />
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/switchCodeHighlight"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Code Syntax Highlighting"
+                android:textColor="@color/veax_text_primary" />
+        </LinearLayout>
+
+        <!-- Web Search & Backend Proxy -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:text="Web Search &amp; Privacy / Security"
+            android:textColor="@color/veax_cyan_accent"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_glass_card"
+            android:orientation="vertical"
+            android:padding="14dp">
+
+            <EditText
+                android:id="@+id/etWebSearchEndpoint"
+                android:layout_width="match_parent"
+                android:layout_height="46dp"
+                android:background="@drawable/bg_quick_action_pill"
+                android:hint="Optional Search API Endpoint (https://...)"
+                android:inputType="textUri"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:textColor="@color/veax_text_primary"
+                android:textColorHint="@color/veax_text_secondary"
+                android:textSize="13sp" />
+
+            <EditText
+                android:id="@+id/etWebSearchApiKey"
+                android:layout_width="match_parent"
+                android:layout_height="46dp"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/bg_quick_action_pill"
+                android:hint="Optional Search API Key (encrypted)"
+                android:inputType="textPassword"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:textColor="@color/veax_text_primary"
+                android:textColorHint="@color/veax_text_secondary"
+                android:textSize="13sp" />
+
+            <EditText
+                android:id="@+id/etBackendProxyUrl"
+                android:layout_width="match_parent"
+                android:layout_height="46dp"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/bg_quick_action_pill"
+                android:hint="Optional Secure Backend Proxy URL (https://...)"
+                android:inputType="textUri"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:textColor="@color/veax_text_primary"
+                android:textColorHint="@color/veax_text_secondary"
+                android:textSize="13sp" />
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/switchAppLock"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="App Lock on Launch"
+                android:textColor="@color/veax_text_primary" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnSaveSettings"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:layout_marginTop="10dp"
+                android:backgroundTint="@color/veax_purple_primary"
+                android:text="Save Settings"
+                android:textColor="@color/veax_text_primary" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:orientation="horizontal">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnExportAllData"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="0dp"
+                    android:layout_height="42dp"
+                    android:layout_weight="1"
+                    android:text="Export Data"
+                    android:textColor="@color/veax_cyan_accent" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnDeleteChatHistory"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="0dp"
+                    android:layout_height="42dp"
+                    android:layout_marginStart="8dp"
+                    android:layout_weight="1"
+                    android:text="Delete History"
+                    android:textColor="@color/veax_warning_amber" />
+            </LinearLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnClearAllLocalData"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="match_parent"
+                android:layout_height="42dp"
+                android:layout_marginTop="6dp"
+                android:text="Clear All Local Data &amp; Encrypted Keys"
+                android:textColor="@color/veax_error_red" />
+        </LinearLayout>
+
+        <!-- About -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:text="About Veax AI"
+            android:textColor="@color/veax_text_secondary"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_glass_card"
+            android:orientation="vertical"
+            android:padding="14dp">
+
+            <TextView
+                android:id="@+id/tvAppVersionInfo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Veax AI v1.0 • Native Android XML + Kotlin"
+                android:textColor="@color/veax_text_primary"
+                android:textSize="14sp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="Privacy Policy: Conversations and encrypted credentials remain strictly on-device and are sent only to your configured HTTPS AI provider."
+                android:textColor="@color/veax_text_secondary"
+                android:textSize="12sp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnOpenLicenses"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:layout_marginTop="4dp"
+                android:text="Open Source Licenses"
+                android:textColor="@color/veax_cyan_accent" />
+        </LinearLayout>
+
+    </LinearLayout>
+</ScrollView>

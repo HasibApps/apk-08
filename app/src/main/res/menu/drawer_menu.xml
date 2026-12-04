@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <group android:id="@+id/group_primary" android:checkableBehavior="single">
+        <item
+            android:id="@+id/nav_new_chat"
+            android:icon="@drawable/ic_refresh_chat"
+            android:title="@string/nav_new_chat" />
+        <item
+            android:id="@+id/nav_search_conversations"
+            android:icon="@drawable/ic_search"
+            android:title="@string/nav_search_chats" />
+        <item
+            android:id="@+id/nav_chat_history"
+            android:icon="@drawable/ic_history"
+            android:title="@string/nav_chat_history" />
+        <item
+            android:id="@+id/nav_explore_tools"
+            android:icon="@drawable/ic_tools"
+            android:title="@string/nav_explore_tools" />
+        <item
+            android:id="@+id/nav_image_generation"
+            android:icon="@drawable/ic_image_outline"
+            android:title="@string/nav_image_gen" />
+        <item
+            android:id="@+id/nav_saved_items"
+            android:icon="@drawable/ic_bookmark"
+            android:title="@string/nav_saved_items" />
+    </group>
+
+    <group android:id="@+id/group_config" android:checkableBehavior="single">
+        <item
+            android:id="@+id/nav_profile"
+            android:icon="@drawable/ic_person"
+            android:title="@string/nav_profile" />
+        <item
+            android:id="@+id/nav_api_configuration"
+            android:icon="@drawable/ic_key_api"
+            android:title="@string/nav_api_config" />
+        <item
+            android:id="@+id/nav_app_settings"
+            android:icon="@drawable/ic_settings"
+            android:title="@string/nav_settings" />
+    </group>
+
+    <group android:id="@+id/group_support" android:checkableBehavior="none">
+        <item
+            android:id="@+id/nav_help_feedback"
+            android:icon="@drawable/ic_help"
+            android:title="@string/nav_help" />
+        <item
+            android:id="@+id/nav_about_app"
+            android:icon="@drawable/ic_info"
+            android:title="@string/nav_about" />
+    </group>
+</menu>
